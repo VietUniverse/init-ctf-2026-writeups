@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto — InIt CTF 2026</title>
+<meta name="description" content="Mã hoá cổ điển, PRNG yếu, RSA dùng lại số nguyên tố và key space quá nhỏ.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crypto — InIt CTF 2026">
+<meta property="og:description" content="Mã hoá cổ điển, PRNG yếu, RSA dùng lại số nguyên tố và key space quá nhỏ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span><span>Crypto</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="dot"></span>5 challenge · 1200 điểm</div>
+    <h1>Crypto</h1>
+    <p class="hero-lede" style="margin-top:16px">Mã hoá cổ điển, PRNG yếu, RSA dùng lại số nguyên tố và key space quá nhỏ.</p>
+  </header>
+  <section class="article-body">
+    <ul class="grid">
+      <li class="card" data-card>
+  <a href="../challenges/two-layers.html">
+    <div class="card-top">
+      <span class="card-index">01</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Two Layers</h3>
+    <p>Base64 rồi ROT13. Hai lớp, cả hai đều không phải mã hoá.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/le-chiffre.html">
+    <div class="card-top">
+      <span class="card-index">02</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Le Chiffre</h3>
+    <p>“Giờ mà mọi thứ im lặng” = MIDNIGHT, và đó là key Vigenère.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/known-plaintext-prng.html">
+    <div class="card-top">
+      <span class="card-index">03</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Known Plaintext PRNG</h3>
+    <p>LCG 32-bit, XOR từng block 4 byte. Biết bốn byte đầu là đủ để dựng lại toàn bộ chuỗi key.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/the-careless-twins.html">
+    <div class="card-top">
+      <span class="card-index">04</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>The Careless Twins</h3>
+    <p>Hai modulus 2048-bit, nhưng dùng chung một số nguyên tố p. gcd là xong.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/the-fractured-key.html">
+    <div class="card-top">
+      <span class="card-index">05</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">500 pts</span>
+    </div>
+    <h3>The Fractured Key</h3>
+    <p>Key AES sinh từ random.Random(seed) với seed 0–255. 256 lần thử, ba plaintext, hai là mồi.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

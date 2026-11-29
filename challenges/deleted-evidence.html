@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deleted evidence — InIt CTF 2026</title>
+<meta name="description" content="NTFS, file bị xoá, MFT record 75. icat rồi gunzip rồi ROT13.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="deleted evidence — InIt CTF 2026">
+<meta property="og:description" content="NTFS, file bị xoá, MFT record 75. icat rồi gunzip rồi ROT13.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/forensics.html">Forensics</a><span class="sep">/</span>
+    <span>deleted evidence</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-forensics">Forensics</span></div>
+    <h1>deleted evidence</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Kshitij Raj</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>It started at 02:14 on a Sunday. Tanvoro Systems&#x27; monitoring lit up red — gigabytes of source code and unreleased product designs pouring out of a developer&#x27;s workstation to an address nobody recognised. By the time the on-call analyst reached the floor and ripped out the network cable, the intruder had been inside for hours — and had spent the last of them calmly deleting files, trying to erase every trace of what they&#x27;d touched.</p><p>We seized the drive before it could be wiped and imaged it. The suspect is certain the evidence is gone for good. But on a filesystem, Delete doesn&#x27;t mean erased — it just means forgotten.</p><p>Find what they tried to bury.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">evidence.img</div>
+    <div class="file-meta">12.0 MB · sha256 05ffd9387b0a1119…</div>
+  </div>
+  <a class="dl" href="../assets/files/evidence.img" download>Tải về</a>
+  <div class="file-note">Ảnh đĩa 12 MB. Không cần mount; dùng bộ sleuthkit trực tiếp trên image.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Tìm partition NTFS</h3>
+  <p>Dùng <code>mmls</code> hoặc <code>fdisk -l</code> để xem layout. Volume NTFS bắt đầu ở sector <b>2048</b>, nên mọi lệnh sleuthkit cần <code>-o 2048</code>.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>mmls evidence.img
+# NTFS volume bắt đầu tại sector 2048</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">02</span>Liệt kê entry đã xoá</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>fls -o 2048 -r -d evidence.img</code></pre></div>
+<p>Kết quả có <code>recovery_code.gz</code> là MFT record <b>75</b>. Đây là file bị xoá nhưng metadata còn nguyên trong MFT.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Trích xuất theo MFT record</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>icat -o 2048 evidence.img 75 &gt; recovery_code.gz
+gunzip -c recovery_code.gz</code></pre></div>
+<p>Nội dung sau khi gunzip là chuỗi đã ROT13. Áp ROT13 lần nữa để đọc flag.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre id="code-4"><code>import codecs, gzip
+
+data = gzip.decompress(open(&quot;recovery_code.gz&quot;, &quot;rb&quot;).read()).decode()
+print(codecs.decode(data.strip(), &quot;rot_13&quot;))</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Forensics · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{d3l3t3d_but_n0t_g0n3}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Xoá không phải mất.</b> NTFS giữ lại MFT record và cụm dữ liệu cho tới khi bị ghi đè.</li><li><b>Luôn xác định offset partition.</b> Thiếu <code>-o 2048</code> thì fls/icat trả về rỗng hoặc sai.</li><li><b>Dữ liệu phục hồi vẫn có thể bị bọc thêm lớp.</b> Ở đây là gzip + ROT13.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="the-fractured-key.html"><span class="dir">← Bài trước</span><span class="name">The Fractured Key</span></a>
+      <a class="next" href="locked-notes.html"><span class="dir">Bài sau →</span><span class="name">Locked Notes</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

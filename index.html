@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InIt CTF 2026 — nhật ký giải đề</title>
+<meta name="description" content="26 write-up chi tiết cho InIt CTF 2026: OSINT, Crypto, Forensics, Misc, Web. Kèm toàn bộ file đề tải được.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="InIt CTF 2026 — nhật ký giải đề">
+<meta property="og:description" content="26 write-up chi tiết cho InIt CTF 2026: OSINT, Crypto, Forensics, Misc, Web. Kèm toàn bộ file đề tải được.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="index.html">Tổng quan</a><a href="categories/osint.html">OSINT</a><a href="categories/crypto.html">Crypto</a><a href="categories/forensics.html">Forensics</a><a href="categories/misc.html">Misc</a><a href="categories/web.html">Web</a><a href="files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>InIt CTF 2026 · 14.11.2026 · 26 challenge</div>
+    <h1>Nhật ký giải <em>InIt CTF</em>, viết lại cho lần sau.</h1>
+    <p class="hero-lede">Toàn bộ đề, file handout và đường đi từng bước của 26 challenge thuộc năm mảng <strong>OSINT, Crypto, Forensics, Misc, Web</strong>. Mỗi bài có đề nguyên văn, lệnh/script tái lập được và flag đã được hệ thống chấm xác nhận — để lần sau gặp lại dạng này là bắt được ngay.</p>
+    <div class="stats">
+      <div class="stat"><span class="stat-num">26</span><span class="stat-label">Challenge</span></div>
+      <div class="stat"><span class="stat-num">05</span><span class="stat-label">Mảng</span></div>
+      <div class="stat"><span class="stat-num">4.309</span><span class="stat-label">Tổng điểm</span></div>
+      <div class="stat"><span class="stat-num">99 MB</span><span class="stat-label">Handout tải kèm</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Năm mảng</h2>
+      <span class="section-note">Chọn mảng để đọc theo cụm</span>
+    </div>
+    <ul class="cat-grid">
+      <li><a class="cat-card" href="categories/osint.html">
+  <span class="cat cat-osint">OSINT</span>
+  <span class="label">5 bài</span>
+  <span class="meta">709 điểm</span>
+</a></li><li><a class="cat-card" href="categories/crypto.html">
+  <span class="cat cat-crypto">Crypto</span>
+  <span class="label">5 bài</span>
+  <span class="meta">1200 điểm</span>
+</a></li><li><a class="cat-card" href="categories/forensics.html">
+  <span class="cat cat-forensics">Forensics</span>
+  <span class="label">5 bài</span>
+  <span class="meta">800 điểm</span>
+</a></li><li><a class="cat-card" href="categories/misc.html">
+  <span class="cat cat-misc">Misc</span>
+  <span class="label">6 bài</span>
+  <span class="meta">800 điểm</span>
+</a></li><li><a class="cat-card" href="categories/web.html">
+  <span class="cat cat-web">Web</span>
+  <span class="label">5 bài</span>
+  <span class="meta">800 điểm</span>
+</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="all">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Toàn bộ challenge</h2>
+      <span class="section-note" id="result-count">26 challenge</span>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="filter-input" type="search" placeholder="Tìm theo tên, tác giả, flag…" aria-label="Tìm challenge" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <div class="chips" role="group" aria-label="Lọc theo mảng">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+        <button class="chip" type="button" data-filter="osint" aria-pressed="false">OSINT</button>
+        <button class="chip" type="button" data-filter="crypto" aria-pressed="false">Crypto</button>
+        <button class="chip" type="button" data-filter="forensics" aria-pressed="false">Forensics</button>
+        <button class="chip" type="button" data-filter="misc" aria-pressed="false">Misc</button>
+        <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
+      </div>
+    </div>
+    <ul class="grid" id="challenge-list">
+      <li class="card" data-card data-cat="osint" data-search="not to soon osint một tài khoản instagram không bio, không mặt. flag bị cắt làm đôi, giấu ở hai bài đăng khác nhau. init{n0t_s0_s00n_but_f0und_1t} harsh agarwal">
+  <a href="challenges/not-to-soon.html">
+    <div class="card-top">
+      <span class="card-index">01</span>
+      <span class="cat cat-osint">OSINT</span>
+      <span class="card-points">50 pts</span>
+    </div>
+    <h3>Not to Soon</h3>
+    <p>Một tài khoản Instagram không bio, không mặt. Flag bị cắt làm đôi, giấu ở hai bài đăng khác nhau.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="osint" data-search="red john’s footprints osint “pushing my work” = git push. từ username ra github, từ github ra một bài medium đầy flag giả. init{th3_truth_w4s_1n_th3_w4t3r} harsh agarwal">
+  <a href="challenges/red-johns-footprints.html">
+    <div class="card-top">
+      <span class="card-index">02</span>
+      <span class="cat cat-osint">OSINT</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Red John’s Footprints</h3>
+    <p>“Pushing my work” = git push. Từ username ra GitHub, từ GitHub ra một bài Medium đầy flag giả.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="osint" data-search="where am i? osint một tấm ảnh đường phố, phải ra city_country_timezone — và timezone là giờ mùa hè. init{perugia_italy_cest} harsh agarwal">
+  <a href="challenges/where-am-i.html">
+    <div class="card-top">
+      <span class="card-index">03</span>
+      <span class="cat cat-osint">OSINT</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Where Am I?</h3>
+    <p>Một tấm ảnh đường phố, phải ra CITY_COUNTRY_TIMEZONE — và timezone là giờ mùa hè.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="osint" data-search="red john returns osint mười dòng hash và câu hỏi, chỉ lấy dòng lẻ; một hash 32 ký tự không phải md5 mà là ntlm. init{smiley_1988_teacup_3389_lisbon} harsh agarwal">
+  <a href="challenges/red-john-returns.html">
+    <div class="card-top">
+      <span class="card-index">04</span>
+      <span class="cat cat-osint">OSINT</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Red John Returns</h3>
+    <p>Mười dòng hash và câu hỏi, chỉ lấy dòng lẻ; một hash 32 ký tự không phải MD5 mà là NTLM.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="osint" data-search="the ink that bled osint bài thơ dẫn từ ncreeps qua github tới linkedin; flag nằm trong comment của một bài post, không phải trong profile. init{u_5h0uld_h3ar_taba_ch4k3} không ghi">
+  <a href="challenges/the-ink-that-bled.html">
+    <div class="card-top">
+      <span class="card-index">05</span>
+      <span class="cat cat-osint">OSINT</span>
+      <span class="card-points">259 pts</span>
+    </div>
+    <h3>The Ink That Bled</h3>
+    <p>Bài thơ dẫn từ nCreeps qua GitHub tới LinkedIn; flag nằm trong comment của một bài post, không phải trong profile.</p>
+    <div class="card-foot"><span>Không ghi</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="crypto" data-search="two layers crypto base64 rồi rot13. hai lớp, cả hai đều không phải mã hoá. init{r0t_th3n_b64_1s_n0t_s3cur1ty} harsh agarwal">
+  <a href="challenges/two-layers.html">
+    <div class="card-top">
+      <span class="card-index">06</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Two Layers</h3>
+    <p>Base64 rồi ROT13. Hai lớp, cả hai đều không phải mã hoá.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="crypto" data-search="le chiffre crypto “giờ mà mọi thứ im lặng” = midnight, và đó là key vigenère. init{v1g3n3r3_w4s_n0t_th3_4nsw3r} harsh agarwal">
+  <a href="challenges/le-chiffre.html">
+    <div class="card-top">
+      <span class="card-index">07</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Le Chiffre</h3>
+    <p>“Giờ mà mọi thứ im lặng” = MIDNIGHT, và đó là key Vigenère.</p>
+    <div class="card-foot"><span>Harsh Agarwal</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="crypto" data-search="known plaintext prng crypto lcg 32-bit, xor từng block 4 byte. biết bốn byte đầu là đủ để dựng lại toàn bộ chuỗi key. init{kn0wn_pl41nt3xt_4tt4cks_4r3_c00l} offscript">
+  <a href="challenges/known-plaintext-prng.html">
+    <div class="card-top">
+      <span class="card-index">08</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Known Plaintext PRNG</h3>
+    <p>LCG 32-bit, XOR từng block 4 byte. Biết bốn byte đầu là đủ để dựng lại toàn bộ chuỗi key.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="crypto" data-search="the careless twins crypto hai modulus 2048-bit, nhưng dùng chung một số nguyên tố p. gcd là xong. init{n3v3r_r3us3_pr1m3s_1n_rs4} offscript">
+  <a href="challenges/the-careless-twins.html">
+    <div class="card-top">
+      <span class="card-index">09</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>The Careless Twins</h3>
+    <p>Hai modulus 2048-bit, nhưng dùng chung một số nguyên tố p. gcd là xong.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="crypto" data-search="the fractured key crypto key aes sinh từ random.random(seed) với seed 0–255. 256 lần thử, ba plaintext, hai là mồi. init{ps3ud0_r4nd0m_1s_n0t_r4nd0m_k3y_sp4c3_t00_sm4ll} offscript">
+  <a href="challenges/the-fractured-key.html">
+    <div class="card-top">
+      <span class="card-index">10</span>
+      <span class="cat cat-crypto">Crypto</span>
+      <span class="card-points">500 pts</span>
+    </div>
+    <h3>The Fractured Key</h3>
+    <p>Key AES sinh từ random.Random(seed) với seed 0–255. 256 lần thử, ba plaintext, hai là mồi.</p>
+    <div class="card-foot"><span>OffScript</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="forensics" data-search="deleted evidence forensics ntfs, file bị xoá, mft record 75. icat rồi gunzip rồi rot13. init{d3l3t3d_but_n0t_g0n3} kshitij raj">
+  <a href="challenges/deleted-evidence.html">
+    <div class="card-top">
+      <span class="card-index">11</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>deleted evidence</h3>
+    <p>NTFS, file bị xoá, MFT record 75. icat rồi gunzip rồi ROT13.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="forensics" data-search="locked notes forensics note “locked” chỉ là cờ ui; body là blob gzip 45 byte, đọc thẳng từ sqlite. init{s3cur3_n0t3s_n0t_s0_s3cur3} kshitij raj">
+  <a href="challenges/locked-notes.html">
+    <div class="card-top">
+      <span class="card-index">12</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Locked Notes</h3>
+    <p>Note “locked” chỉ là cờ UI; body là BLOB gzip 45 byte, đọc thẳng từ SQLite.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="forensics" data-search="ec2-dropper forensics vault aes-cbc với key = sha-256(&quot;s4lt_&quot; + instance-id), và instance-id nằm trong cloud-init log. init{imds_k3y3d_s3cr3t_v4ult} kshitij raj">
+  <a href="challenges/ec2-dropper.html">
+    <div class="card-top">
+      <span class="card-index">13</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>ec2-dropper</h3>
+    <p>Vault AES-CBC với key = SHA-256(&quot;s4lt_&quot; + instance-id), và instance-id nằm trong cloud-init log.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="forensics" data-search="keychain-crumbs forensics 58 mảnh zip gửi qua http post dạng json; ghép theo id, base64, giải nén, tìm backup-key. init{k3ych4in_crumbs_l34k3d_0v3r_pl41n_http} kshitij raj">
+  <a href="challenges/keychain-crumbs.html">
+    <div class="card-top">
+      <span class="card-index">14</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>keychain-crumbs</h3>
+    <p>58 mảnh ZIP gửi qua HTTP POST dạng JSON; ghép theo id, base64, giải nén, tìm backup-key.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="forensics" data-search="leaky history forensics git log sạch, nhưng orig_head và git fsck vẫn giữ commit chứa secrets.env. init{d4ngl1ng_c0mm1t_l34k} kshitij raj">
+  <a href="challenges/leaky-history.html">
+    <div class="card-top">
+      <span class="card-index">15</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>leaky history</h3>
+    <p>git log sạch, nhưng ORIG_HEAD và git fsck vẫn giữ commit chứa secrets.env.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="beepy misc tiếng bíp đổi độ dài chứ không đổi cao độ — morse. init{b33py_m0rs3_1s_c00l} abdullah hamdan">
+  <a href="challenges/beepy.html">
+    <div class="card-top">
+      <span class="card-index">16</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Beepy</h3>
+    <p>Tiếng bíp đổi độ dài chứ không đổi cao độ — Morse.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="weird sound misc bảy làn tần số bật/tắt theo nhịp 0,05 s: đó là font điểm 7×5 vẽ thành ảnh. init{w0ah_y0u_s33_m3!} abdullah hamdan">
+  <a href="challenges/weird-sound.html">
+    <div class="card-top">
+      <span class="card-index">17</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Weird Sound</h3>
+    <p>Bảy làn tần số bật/tắt theo nhịp 0,05 s: đó là font điểm 7×5 vẽ thành ảnh.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="hidden giveaway misc qr trên bản đồ thiếu góc; hint của btc dẫn tới một trang chứa base64. init{h1d1ng_1n_b1ue_l1gh7} pri4cy">
+  <a href="challenges/hidden-giveaway.html">
+    <div class="card-top">
+      <span class="card-index">18</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>hidden giveaway</h3>
+    <p>QR trên bản đồ thiếu góc; hint của BTC dẫn tới một trang chứa Base64.</p>
+    <div class="card-foot"><span>pri4cy</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="camera lost &amp; found misc 42 ảnh, một ảnh có imagedescription là url; mở url rồi base64-decode. init{h1d1ng_1n_m3tad4t4} pri4cy">
+  <a href="challenges/camera-lost-found.html">
+    <div class="card-top">
+      <span class="card-index">19</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Camera Lost &amp; Found</h3>
+    <p>42 ảnh, một ảnh có ImageDescription là URL; mở URL rồi base64-decode.</p>
+    <div class="card-foot"><span>pri4cy</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="the last announcement misc không phải lsb, không phải stereo trick — chữ nằm trong spectrogram đoạn 2,5–17,4 s. init{h1d1ng_f1l3s_1n_4ud10} pri4cy">
+  <a href="challenges/the-last-announcement.html">
+    <div class="card-top">
+      <span class="card-index">20</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>The Last Announcement</h3>
+    <p>Không phải LSB, không phải stereo trick — chữ nằm trong spectrogram đoạn 2,5–17,4 s.</p>
+    <div class="card-foot"><span>pri4cy</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="misc" data-search="the troll’s ticket misc pdf thực chất là zip, bốn chặng delhi → mumbai → chennai → kolkata, mỗi ảnh giấu archive tiếp theo. init{j0urney_4cr0ss_1ndia} pri4cy">
+  <a href="challenges/the-trolls-ticket.html">
+    <div class="card-top">
+      <span class="card-index">21</span>
+      <span class="cat cat-misc">Misc</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>The Troll’s Ticket</h3>
+    <p>PDF thực chất là ZIP, bốn chặng Delhi → Mumbai → Chennai → Kolkata, mỗi ảnh giấu archive tiếp theo.</p>
+    <div class="card-foot"><span>pri4cy</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="web" data-search="second web sort key được lưu vào db rồi chèn vào order by: second-order sql injection. init{s3c0nd_0rd3r_1nj3ct10n} gokong">
+  <a href="challenges/second.html">
+    <div class="card-top">
+      <span class="card-index">22</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Second</h3>
+    <p>Sort key được lưu vào DB rồi chèn vào ORDER BY: second-order SQL injection.</p>
+    <div class="card-foot"><span>gokong</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="web" data-search="super cookie web flask session cookie ký bằng secret123 — tự ký cookie admin là vào được panel. init{c00k1e_f0rg3ry_1s_sup3r} abdullah hamdan">
+  <a href="challenges/super-cookie.html">
+    <div class="card-top">
+      <span class="card-index">23</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Super Cookie</h3>
+    <p>Flask session cookie ký bằng secret123 — tự ký cookie admin là vào được panel.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="web" data-search="cash now web ssrf qua avatar lộ upload_dir, rồi cve-2022-44268 (imagemagick) đọc file nội bộ qua thumbnail trong cửa sổ 4 giây. init{ssrf_pngcrush_3numt00l0ng} gokong">
+  <a href="challenges/cash-now.html">
+    <div class="card-top">
+      <span class="card-index">24</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Cash Now</h3>
+    <p>SSRF qua avatar lộ upload_dir, rồi CVE-2022-44268 (ImageMagick) đọc file nội bộ qua thumbnail trong cửa sổ 4 giây.</p>
+    <div class="card-foot"><span>gokong</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="web" data-search="super pickle web filter chặn chuỗi trong pickle ngoài; nhét pickle thứ hai đã base64 vào trong là qua. init{un1c0d3_p1ckl3_byp4ss} abdullah hamdan">
+  <a href="challenges/super-pickle.html">
+    <div class="card-top">
+      <span class="card-index">25</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Super Pickle</h3>
+    <p>Filter chặn chuỗi trong pickle ngoài; nhét pickle thứ hai đã base64 vào trong là qua.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card data-cat="web" data-search="super blind web sqlite blind sqli, oracle bằng tràn số nguyên có điều kiện, đọc flag 37 ký tự bằng binary search. init{bl1nd_sql_1nj3ct10n_g0brrrrr!@#} abdullah hamdan">
+  <a href="challenges/super-blind.html">
+    <div class="card-top">
+      <span class="card-index">26</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Super Blind</h3>
+    <p>SQLite blind SQLi, oracle bằng tràn số nguyên có điều kiện, đọc flag 37 ký tự bằng binary search.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li>
+    </ul>
+    <p class="empty" id="empty-state" hidden>Không có challenge nào khớp. Xoá bộ lọc hoặc thử từ khoá khác.</p>
+  </div>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="files.html">Kho file</a> · <a href="index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

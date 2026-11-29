@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ec2-dropper — InIt CTF 2026</title>
+<meta name="description" content="Vault AES-CBC với key = SHA-256(&quot;s4lt_&quot; + instance-id), và instance-id nằm trong cloud-init log.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ec2-dropper — InIt CTF 2026">
+<meta property="og:description" content="Vault AES-CBC với key = SHA-256(&quot;s4lt_&quot; + instance-id), và instance-id nằm trong cloud-init log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/forensics.html">Forensics</a><span class="sep">/</span>
+    <span>ec2-dropper</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-forensics">Forensics</span></div>
+    <h1>ec2-dropper</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Kshitij Raj</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>An EC2 instance in our web tier was found running an unauthorised scheduled script, /opt/agent/vault.py, installed right after an SSH login from an address nobody recognised. The script keeps its configuration in an encrypted vault — and the key isn&#x27;t stored on disk. It&#x27;s derived at runtime from the instance&#x27;s own identity.</p><p>We pulled the script, the vault, and the host logs. Review the code, work out how the vault is keyed, and recover the operator&#x27;s configuration note.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">incident_ec2.zip</div>
+    <div class="file-meta">3 KB · sha256 b5d2e81a649a085c…</div>
+  </div>
+  <a class="dl" href="../assets/files/incident_ec2.zip" download>Tải về</a>
+  <div class="file-note">Gồm <code>vault.py</code>, <code>vault.bin</code>, <code>cloud-init-output.log</code>, crontab và syslog.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Đọc vault.py để biết cách dẫn key</h3>
+  <p>Script đọc instance identity từ IMDS, rồi tính <code>sha256("s4lt_" + instance_id)</code> làm key AES. Không có key nào trên đĩa — nhưng instance-id là dữ liệu công khai trong log.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Lấy instance id từ cloud-init</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>grep -R &quot;i-&quot; incident_ec2/artifacts/cloud-init-output.log</code></pre></div>
+<p>Ví dụ instance id thu được: <code>i-0a1b2c3d4e5f67890</code>. Đối chiếu với syslog/crontab để chắc đây đúng là host bị nhiễm.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Giải vault</h3>
+  <p>File <code>vault.bin</code> có 128 byte: 16 byte IV + ciphertext AES-CBC. Giải mã rồi đọc <code>operator_note</code> trong JSON.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>import hashlib, json
+from pathlib import Path
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
+
+instance_id = &quot;i-0a1b2c3d4e5f67890&quot;
+key = hashlib.sha256((&quot;s4lt_&quot; + instance_id).encode()).digest()
+
+blob = Path(&quot;vault.bin&quot;).read_bytes()
+iv, ciphertext = blob[:16], blob[16:]
+plain = unpad(AES.new(key, AES.MODE_CBC, iv).decrypt(ciphertext), 16)
+print(json.loads(plain)[&quot;operator_note&quot;])</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Forensics · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{imds_k3y3d_s3cr3t_v4ult}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Key dẫn từ danh tính instance không phải bí mật.</b> Ai đọc được log/IMDS là dựng lại được key.</li><li><b>Log là nguồn dữ liệu forensics quan trọng nhất.</b> cloud-init, syslog, crontab kể lại toàn bộ sự kiện.</li><li><b>Luôn tách IV khỏi ciphertext</b> khi gặp định dạng <code>iv || ct</code>.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="locked-notes.html"><span class="dir">← Bài trước</span><span class="name">Locked Notes</span></a>
+      <a class="next" href="keychain-crumbs.html"><span class="dir">Bài sau →</span><span class="name">keychain-crumbs</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

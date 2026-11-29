@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fractured Key — InIt CTF 2026</title>
+<meta name="description" content="Key AES sinh từ random.Random(seed) với seed 0–255. 256 lần thử, ba plaintext, hai là mồi.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Fractured Key — InIt CTF 2026">
+<meta property="og:description" content="Key AES sinh từ random.Random(seed) với seed 0–255. 256 lần thử, ba plaintext, hai là mồi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/crypto.html">Crypto</a><span class="sep">/</span>
+    <span>The Fractured Key</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-crypto">Crypto</span></div>
+    <h1>The Fractured Key</h1>
+    <div class="article-meta">
+      <span><b>500</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>OffScript</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>We intercepted a secure communication between two operatives. We managed to get the cipher text and a strange script they were using to generate their keys. It looks like they tried to be clever by hiding the true flag among fakes. The true flag follows the standard InIt{...} format, but don&#x27;t trust everything you decrypt.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">intercepted.zip</div>
+    <div class="file-meta">988 B · sha256 71687dca637c10ca…</div>
+  </div>
+  <a class="dl" href="../assets/files/intercepted.zip" download>Tải về</a>
+  <div class="file-note">Gồm <code>intercepted.txt</code> (ba dòng base64) và <code>key_gen.py</code>.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Key space chỉ có 256 giá trị</h3>
+  <p><code>key_gen.py</code> khởi tạo <code>random.Random(seed)</code> với seed nằm trong <code>range(256)</code> rồi lấy 32 byte làm key AES. Như vậy mọi key đều tái tạo được — chỉ việc thử hết 256 seed.</p>
+<p>Mỗi dòng trong <code>intercepted.txt</code> là <code>iv || ciphertext</code> theo đúng code mã hoá: 16 byte đầu là IV, phần còn lại là AES-CBC.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Brute force 256 seed cho từng dòng</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>import base64, random
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
+
+lines = [l.strip() for l in open(&quot;intercepted.txt&quot;) if l.strip()]
+
+for idx, line in enumerate(lines, 1):
+    blob = base64.b64decode(line)
+    iv, ct = blob[:16], blob[16:]
+    for seed in range(256):
+        rng = random.Random(seed)
+        key = bytes(rng.randint(0, 255) for _ in range(32))
+        try:
+            pt = unpad(AES.new(key, AES.MODE_CBC, iv).decrypt(ct), 16)
+            text = pt.decode()
+        except Exception:
+            continue
+        if text.startswith(&quot;InIt{&quot;):
+            print(f&quot;line {idx} seed {seed}: {text}&quot;)</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">03</span>Chọn đáp án thật giữa ba kết quả</h3>
+  <p>Cả ba dòng đều giải ra chuỗi dạng flag. Hai dòng tự nhận là đồ giả; dòng thứ hai (seed <code>201</code>) mô tả đúng lỗi vừa khai thác — key space quá nhỏ — nên là đáp án thật.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Crypto · 500 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{ps3ud0_r4nd0m_1s_n0t_r4nd0m_k3y_sp4c3_t00_sm4ll}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Seed nhỏ = key space nhỏ.</b> 256 khả năng thì brute force mất chưa tới một giây.</li><li><b>Đừng tin plaintext tự khai.</b> Nội dung nói “đây là thật/giả” không có giá trị; hãy chọn theo logic của lỗi.</li><li><b>Đọc code trước khi viết tool.</b> Chỉ cần biết thứ tự <code>iv + ciphertext</code> là tránh được hàng loạt lỗi giải mã.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="the-careless-twins.html"><span class="dir">← Bài trước</span><span class="name">The Careless Twins</span></a>
+      <a class="next" href="deleted-evidence.html"><span class="dir">Bài sau →</span><span class="name">deleted evidence</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

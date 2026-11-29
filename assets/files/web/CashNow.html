@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<!-- saved from url=(0027)http://172.198.60.104:8081/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashNow — Online Loans Made Easy, Cash in 5 Minutes!</title>
+<style>
+  :root {
+    --blue: #0d47a1;
+    --teal: #00897b;
+    --yellow: #ffd60a;
+    --orange: #ff7a00;
+    --bg: #f2f6fb;
+    --ink: #10233b;
+    --muted: #5b7086;
+    --panel: #ffffff;
+    --border: #dbe4ee;
+    --green: #2e9e5b;
+    --red: #d94836;
+    --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--orange); color: #fff;
+    text-align: center; font-weight: 700; font-size: 13.5px;
+    padding: 7px 12px; letter-spacing: .3px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 56px; }
+
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 0;
+  }
+  .seal {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    color: #fff; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 800; font-size: 15px;
+  }
+  .brand { flex: 1; }
+  .brand h1 { font-size: 21px; margin: 0; font-weight: 800; color: var(--blue); }
+  .brand p { margin: 1px 0 0; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  nav { display: flex; gap: 6px; align-items: center; }
+  nav a, nav button {
+    color: var(--blue); text-decoration: none;
+    font-size: 14px; font-weight: 800;
+    padding: 9px 16px; border-radius: 999px;
+    border: 2px solid var(--blue);
+    background: transparent; font-family: inherit; cursor: pointer;
+  }
+  nav a.active { background: var(--blue); color: #fff; }
+  nav a:hover, nav button:hover { background: #e3edfb; }
+  nav #logoutBtn { border-color: var(--red); color: var(--red); }
+  .hidden { display: none !important; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    border-radius: 18px;
+    color: #fff;
+    padding: 40px 36px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -60px;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: rgba(255, 214, 10, .18);
+  }
+  .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .badge {
+    background: var(--yellow); color: #5a4400;
+    font-weight: 800; font-size: 12px;
+    padding: 5px 12px; border-radius: 999px;
+    letter-spacing: .4px;
+  }
+  .hero h2 {
+    font-size: 40px; line-height: 1.1; margin: 0 0 14px;
+    font-weight: 900; letter-spacing: -0.5px; max-width: 640px;
+  }
+  .hero h2 .hl { color: var(--yellow); }
+  .hero p { margin: 0 0 22px; font-size: 16.5px; max-width: 580px; opacity: .95; }
+  .cta {
+    display: inline-block;
+    background: var(--yellow); color: #3a2c00;
+    font-weight: 900; font-size: 17px;
+    padding: 15px 34px; border-radius: 999px;
+    text-decoration: none; letter-spacing: .5px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.22);
+  }
+  .cta:hover { transform: translateY(1px); box-shadow: 0 4px 0 rgba(0,0,0,.22); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 34px;
+  }
+  .stat {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 14px;
+    text-align: center; padding: 18px 10px;
+  }
+  .stat b { display: block; font-size: 26px; color: var(--blue); font-weight: 900; }
+  .stat span { color: var(--muted); font-size: 13px; font-weight: 600; }
+
+  section.view { display: none; }
+  section.view.active { display: block; }
+
+  .pagehead h2 { font-size: 22px; margin: 0 0 6px; font-weight: 800; color: var(--blue); }
+  .pagehead p { margin: 0 0 22px; color: var(--muted); font-size: 14px; font-weight: 600; }
+
+  .notice {
+    border: 2px dashed var(--orange);
+    border-radius: 12px;
+    background: #fff7ee;
+    padding: 12px 16px;
+    color: #7a4a12;
+    font-size: 13.5px;
+    margin-bottom: 24px;
+  }
+  .notice b { font-weight: 800; }
+
+  .panel {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 3px 14px rgba(13,71,161,.06);
+  }
+  label { display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 8px; color: var(--blue); }
+
+  input[type=url], input[type=text], input[type=password] {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--ink);
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  input[type=url] { font-family: var(--mono); font-size: 14px; }
+  input:focus { outline: none; border-color: var(--teal); }
+
+  .drop {
+    border: 2.5px dashed var(--blue);
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    background: #f7faff;
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop:focus-visible, .drop.over {
+    border-color: var(--orange);
+    background: #fff6ec;
+    outline: none;
+  }
+  .drop .file { color: var(--ink); font-family: var(--mono); font-size: 13px; }
+  input[type=file] { display: none; }
+
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 18px; }
+  button.primary {
+    background: var(--yellow); color: #3a2c00;
+    border: 0; border-radius: 999px;
+    padding: 13px 30px;
+    font: 900 15px/1 inherit; font-family: inherit;
+    cursor: pointer; letter-spacing: .4px;
+    box-shadow: 0 4px 0 #c7a500;
+  }
+  button.primary:hover { transform: translateY(1px); box-shadow: 0 2px 0 #c7a500; }
+  button.primary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button.primary[disabled] { opacity: .55; cursor: wait; }
+  .hint { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .auth-tabs button {
+    flex: 1; border-radius: 10px; padding: 11px;
+    font: 800 14px/1 inherit; cursor: pointer;
+    background: var(--bg); color: var(--muted);
+    border: 2px solid var(--border);
+  }
+  .auth-tabs button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .auth-panel form { margin: 0; }
+  .auth-panel label { margin-top: 14px; }
+  .auth-panel label:first-of-type { margin-top: 0; }
+
+  .result { margin-top: 22px; display: none; }
+  .card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+  .card.ok  { border-color: var(--green); background: #f0faf3; }
+  .card.err { border-color: var(--orange); background: #fff7ee; }
+  .card .tag {
+    display: inline-block;
+    font-size: 12px; letter-spacing: .6px;
+    text-transform: uppercase; font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .card.ok  .tag { color: var(--green); }
+  .card.err .tag { color: var(--orange); }
+  .kv { margin: 4px 0; color: var(--muted); }
+  .kv code { color: var(--ink); font-family: var(--mono); font-size: 13px; }
+  pre.msg {
+    margin: 10px 0 0; padding: 12px;
+    background: var(--bg); border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px;
+    color: var(--muted);
+    white-space: pre-wrap; word-break: break-all;
+  }
+
+  .avatar-preview {
+    margin-top: 18px; display: none; align-items: center; gap: 14px;
+  }
+  .avatar-preview img {
+    width: 64px; height: 64px; border-radius: 50%;
+    object-fit: cover; border: 3px solid var(--yellow);
+  }
+  .avatar-preview span { color: var(--muted); font-size: 13px; font-weight: 600; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 34px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  select {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .summary {
+    margin-top: 20px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #f7faff;
+    padding: 14px 18px;
+    display: grid; gap: 8px;
+  }
+  .summary div { display: flex; justify-content: space-between; font-size: 14px; }
+  .summary span { color: var(--muted); font-weight: 600; }
+  .summary b { color: var(--blue); }
+  button.primary[disabled] { cursor: not-allowed; filter: grayscale(.4); }
+  #loanForm input:disabled, #loanForm select:disabled { background: #f1f4f8; color: var(--muted); }
+  .step {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
+  }
+  .step .n {
+    background: var(--blue); color: #fff; font-weight: 900;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; flex: none; font-size: 16px;
+  }
+  .step b { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  .step p { margin: 0; color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) {
+    .stats, .steps { grid-template-columns: 1fr; }
+    .hero h2 { font-size: 30px; }
+    header { flex-wrap: wrap; }
+  }
+
+  footer {
+    margin-top: 44px; color: var(--muted);
+    font-size: 12px; border-top: 2px solid var(--border); padding-top: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="topbar">🔥 NEW USER PROMO — PRIORITY VERIFICATION PROCESSING, NO HIDDEN FEES! 🔥</div>
+<div class="wrap">
+  <header>
+    <div class="seal">CN</div>
+    <div class="brand">
+      <h1>CashNow</h1>
+      <p>Trusted online loans · Registered &amp; supervised*</p>
+    </div>
+    <nav>
+      <a href="http://172.198.60.104:8081/#/apply" data-view="apply" class="hidden authed">Apply for a Loan</a>
+      <a href="http://172.198.60.104:8081/#/account" data-view="account" class="hidden authed">My Account</a>
+      <button id="logoutBtn" class="hidden authed">Log out</button>
+    </nav>
+  </header>
+
+  <div class="hero marketing">
+    <div class="badge-row">
+      <span class="badge">★ 4.9 / 5 FROM 2.3 MILLION USERS</span>
+      <span class="badge">CASH IN AS FAST AS 5 MINUTES</span>
+    </div>
+    <h2>Need cash fast?<br><span class="hl">No collateral, 100% online!</span></h2>
+    <p>Just complete your profile and upload your ID card — our system verifies it
+       automatically, your document is stored encrypted, and your funds are processed
+       straight to your account.</p>
+    <a class="cta guest" href="http://172.198.60.104:8081/#signup">CREATE FREE ACCOUNT →</a>
+    <a class="cta hidden authed" href="http://172.198.60.104:8081/#/apply">APPLY NOW →</a>
+  </div>
+
+  <div class="stats marketing">
+    <div class="stat"><b>5 MIN</b><span>fastest verification time</span></div>
+    <div class="stat"><b>$10 M+</b><span>in funds disbursed</span></div>
+    <div class="stat"><b>100%</b><span>documents encrypted &amp; safe</span></div>
+  </div>
+
+  <div class="steps marketing">
+    <div class="step"><div class="n">1</div><div><b>Complete your profile</b><p>Set your profile photo via URL — quick, no upload needed.</p></div></div>
+    <div class="step"><div class="n">2</div><div><b>Upload your ID</b><p>Your ID card is verified automatically by our system.</p></div></div>
+    <div class="step"><div class="n">3</div><div><b>Cash disbursed</b><p>Once verified, your document is archived encrypted &amp; the loan is processed.</p></div></div>
+  </div>
+
+  <section class="view active" id="view-auth">
+    <div class="pagehead" id="signup">
+      <h2>Join CashNow</h2>
+      <p>Create an account or log in to start your application. Registration is free and takes less than a minute.</p>
+    </div>
+
+    <div class="panel auth-panel">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active">Log in</button>
+        <button id="tabRegister">Register</button>
+      </div>
+
+      <form id="loginForm">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" autocomplete="username">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password">
+        <div class="row">
+          <button type="submit" class="primary">LOG IN</button>
+          <span class="hint" id="authStatus" role="status"></span>
+        </div>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <label for="regUser">Username</label>
+        <input type="text" id="regUser" autocomplete="username">
+        <label for="regPass">Password</label>
+        <input type="password" id="regPass" autocomplete="new-password">
+        <div class="row">
+          <button type="submit" class="primary">CREATE ACCOUNT</button>
+          <span class="hint" id="regStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="result" id="authResult"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-apply">
+    <div class="pagehead">
+      <h2>Loan Application</h2>
+      <p>Set up your loan terms. Submission unlocks after your identity is verified.</p>
+    </div>
+
+    <div class="panel">
+      <form id="loanForm" onsubmit="return false">
+        <div class="grid2">
+          <div>
+            <label for="loanAmount">Loan amount (USD)</label>
+            <input type="text" id="loanAmount" value="5,000" disabled="">
+          </div>
+          <div>
+            <label for="loanTenure">Tenure (months)</label>
+            <select id="loanTenure" disabled="">
+              <option>3 months</option>
+              <option selected="">6 months</option>
+              <option>12 months</option>
+            </select>
+          </div>
+        </div>
+        <label for="loanPurpose" style="margin-top:16px">Purpose of loan</label>
+        <select id="loanPurpose" disabled="" style="width:100%">
+          <option selected="">Personal needs</option>
+          <option>Business capital</option>
+          <option>Education</option>
+          <option>Medical bills</option>
+        </select>
+        <label for="loanBank" style="margin-top:16px">Disbursement bank account</label>
+        <input type="text" id="loanBank" placeholder="Bank name — account number" disabled="">
+
+        <div class="summary">
+          <div><span>Monthly installment</span><b>$861</b></div>
+          <div><span>Interest rate</span><b>0.5% / month</b></div>
+          <div><span>Total repayment</span><b>$5,166</b></div>
+        </div>
+
+        <div class="notice" style="margin-top:20px">
+          <b>Verification required.</b> Your identity must be verified before an
+          application can be submitted. Complete your profile photo and ID
+          verification first.
+        </div>
+        <div class="row">
+          <button type="button" class="primary" disabled="" title="Complete ID verification first">SUBMIT APPLICATION</button>
+          <span class="hint">locked until identity verification is complete</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="view" id="view-account">
+    <div class="pagehead">
+      <h2>My Account</h2>
+      <p id="profileGreeting">Welcome! Complete your profile and verify your identity to unlock loan submission.</p>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 14px;color:var(--blue)">Profile photo</h3>
+      <form id="avatarForm">
+        <label for="avatarUrl">Profile photo URL</label>
+        <input type="url" id="avatarUrl" placeholder="https://cdn.example.com/photo.png" autocomplete="off">
+        <div class="row">
+          <button type="submit" class="primary" id="avatarBtn">SET PHOTO NOW</button>
+          <span class="hint" id="avatarStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="avatar-preview" id="avatarPreview">
+        <img alt="profile photo preview">
+        <span>Photo set! Redirects (301/302) are blocked by the portal fetcher.</span>
+      </div>
+      <div class="result" id="avatarResult"></div>
+    </div>
+
+    <div class="pagehead" style="margin-top:34px">
+      <h2>ID Verification</h2>
+      <p>Upload your ID card for identity verification. The faster it's verified, the faster your cash!</p>
+    </div>
+
+    <div class="notice">
+      <b>Attention!</b> Documents that pass verification are immediately
+      <b>archived encrypted</b>. Plaintext copies are destroyed after processing.
+      You will receive a submission ID and an encrypted archive reference — the
+      archive contents cannot be viewed through this portal.
+    </div>
+
+    <div class="panel">
+      <form id="docForm">
+        <label for="file">ID card photo (photo / scan)</label>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose file">
+          <div id="dropText">Drag &amp; drop your ID photo here, or click to choose</div>
+        </div>
+        <input type="file" id="file" accept="image/*">
+        <div class="row">
+          <button type="submit" class="primary" id="docBtn" disabled="">VERIFY NOW</button>
+          <span class="hint" id="docStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="result" id="docResult"></div>
+    </div>
+  </section>
+
+  <footer>
+    CashNow is a simulated online-loan portal built for security education.
+    *Not actually registered anywhere. Beware of illegal lenders — borrow responsibly.
+  </footer>
+</div>
+
+<script>
+  // ------- state & auth -------
+  let user = null;
+
+  async function refreshMe() {
+    try {
+      const r = await fetch("/api/me");
+      user = (await r.json()).user;
+    } catch { user = null; }
+    applyAuth();
+  }
+
+  function applyAuth() {
+    const authed = !!user;
+    document.querySelectorAll(".authed").forEach((el) => el.classList.toggle("hidden", !authed));
+    document.querySelectorAll(".guest").forEach((el) => el.classList.toggle("hidden", authed));
+    // marketing hanya untuk guest; setelah login, tiap route = halaman dedikated
+    document.querySelectorAll(".marketing").forEach((el) => el.classList.toggle("hidden", authed));
+    if (authed) {
+      document.getElementById("profileGreeting").textContent =
+        "Welcome back, " + user + "! Set your borrower account photo.";
+      if (activeView === "auth") setActive("apply");
+    }
+    route();
+  }
+
+  // ------- routing -------
+  const views = { apply: document.getElementById("view-apply"),
+                  account: document.getElementById("view-account") };
+  const authView = document.getElementById("view-auth");
+  let activeView = "auth";
+  function setActive(name) { activeView = name; }
+  function route() {
+    let name = location.hash.replace(/^#\//, "") || (user ? "apply" : "auth");
+    if (!user && name !== "auth") name = "auth";
+    if (name !== "auth" && !views[name]) name = user ? "apply" : "auth";
+    setActive(name);
+    authView.classList.toggle("active", name === "auth");
+    views.apply.classList.toggle("active", name === "apply");
+    views.account.classList.toggle("active", name === "account");
+    document.querySelectorAll("nav a").forEach((a) =>
+      a.classList.toggle("active", a.dataset.view === name));
+  }
+  window.addEventListener("hashchange", route);
+
+  // ------- auth forms -------
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const authResult = document.getElementById("authResult");
+
+  tabLogin.addEventListener("click", () => switchTab(true));
+  tabRegister.addEventListener("click", () => switchTab(false));
+  function switchTab(login) {
+    tabLogin.classList.toggle("active", login);
+    tabRegister.classList.toggle("active", !login);
+    loginForm.classList.toggle("hidden", !login);
+    registerForm.classList.toggle("hidden", login);
+    authResult.style.display = "none";
+  }
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api/login", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: document.getElementById("loginUser").value,
+                             password: document.getElementById("loginPass").value }),
+    });
+    const j = await r.json();
+    if (r.ok) { user = j.username; location.hash = "#/apply"; applyAuth(); }
+    else show(authResult, false, j);
+  });
+
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api/register", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: document.getElementById("regUser").value,
+                             password: document.getElementById("regPass").value }),
+    });
+    const j = await r.json();
+    if (r.ok) {
+      switchTab(true);
+      show(authResult, true, { message: "Account created — log in now." });
+    } else show(authResult, false, j);
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await fetch("/api/logout", { method: "POST" });
+    user = null;
+    location.hash = "#/auth";
+    applyAuth();
+  });
+
+  // ------- shared result card -------
+  function show(el, ok, j) {
+    el.style.display = "block";
+    el.innerHTML =
+      '<div class="card ' + (ok ? "ok" : "err") + '">' +
+      '<span class="tag">' + (ok ? "success" : "notice") + "</span>" +
+      (j.document_id ? '<div class="kv">Submission ID: <code>' + j.document_id + "</code></div>" : "") +
+      (j.archive ? '<div class="kv">Archive: <code>' + j.archive + "</code></div>" : "") +
+      '<pre class="msg"></pre>' +
+      "</div>";
+    el.querySelector(".msg").textContent = j.message || j.error || "unexpected response";
+  }
+
+  // ------- profile: avatar by URL -------
+  const avatarForm = document.getElementById("avatarForm");
+  const avatarUrl = document.getElementById("avatarUrl");
+  const avatarBtn = document.getElementById("avatarBtn");
+  const avatarStatus = document.getElementById("avatarStatus");
+  const avatarResult = document.getElementById("avatarResult");
+  const avatarPreview = document.getElementById("avatarPreview");
+
+  avatarForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    avatarBtn.disabled = true;
+    avatarStatus.textContent = "Fetching photo…";
+    avatarResult.style.display = "none";
+    try {
+      const res = await fetch("/profile/avatar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: avatarUrl.value }),
+      });
+      const j = await res.json();
+      const ok = res.status === 200 && j.ok;
+      show(avatarResult, ok, j);
+      if (ok) {
+        avatarPreview.style.display = "flex";
+        avatarPreview.querySelector("img").src = avatarUrl.value;
+      }
+    } catch (err) {
+      show(avatarResult, false, { error: String(err) });
+    }
+    avatarBtn.disabled = false;
+    avatarStatus.textContent = "";
+  });
+
+  // ------- verification: document upload -------
+  const docForm = document.getElementById("docForm");
+  const drop = document.getElementById("drop");
+  const fileInput = document.getElementById("file");
+  const dropText = document.getElementById("dropText");
+  const docBtn = document.getElementById("docBtn");
+  const docStatus = document.getElementById("docStatus");
+  const docResult = document.getElementById("docResult");
+  let picked = null;
+
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files.length) pick(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => { if (fileInput.files.length) pick(fileInput.files[0]); });
+
+  function pick(f) {
+    picked = f;
+    dropText.innerHTML = '<div class="file"></div>';
+    dropText.querySelector(".file").textContent = f.name + " — " + (f.size / 1024).toFixed(1) + " KB";
+    docBtn.disabled = false;
+  }
+
+  docForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!picked) return;
+    docBtn.disabled = true;
+    docStatus.textContent = "Uploading & verifying…";
+    docResult.style.display = "none";
+    const fd = new FormData();
+    fd.append("document", picked);
+    try {
+      const res = await fetch("/documents/upload", { method: "POST", body: fd });
+      show(docResult, res.status === 200, await res.json());
+    } catch (err) {
+      show(docResult, false, { error: String(err) });
+    }
+    docBtn.disabled = false;
+    docStatus.textContent = "";
+  });
+
+  refreshMe();
+</script>
+
+
+</body></html>

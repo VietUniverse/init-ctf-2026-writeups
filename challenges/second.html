@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second — InIt CTF 2026</title>
+<meta name="description" content="Sort key được lưu vào DB rồi chèn vào ORDER BY: second-order SQL injection.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Second — InIt CTF 2026">
+<meta property="og:description" content="Sort key được lưu vào DB rồi chèn vào ORDER BY: second-order SQL injection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html" aria-current="page">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/web.html">Web</a><span class="sep">/</span>
+    <span>Second</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-web">Web</span></div>
+    <h1>Second</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>gokong</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Just an easy challenge to warm up! Keep your invoices tidy — and sort your reports however you like.</p><p>http://172.198.60.104:8082 If you face any issue with the link can download the handout file to run on local</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">LedgerLite.html</div>
+    <div class="file-meta">4 KB · sha256 62079c7184e34b15…</div>
+  </div>
+  <a class="dl" href="../assets/files/web/LedgerLite.html" download>Tải về</a>
+  <div class="file-note">Landing page lưu sẵn, chỉ để xem giao diện.</div>
+</li><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">ledgerlite_handout.zip</div>
+    <div class="file-meta">14 KB · sha256 b76e6db00de09be3…</div>
+  </div>
+  <a class="dl" href="../assets/files/ledgerlite_handout.zip" download>Tải về</a>
+  <div class="file-note">Source đầy đủ + <code>docker-compose.yml</code>. Chạy local khi server giải đã tắt.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Dựng lại môi trường</h3>
+  <p>Server <code>172.198.60.104:8082</code> đã chết sau giải. Giải nén handout, chạy:</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>unzip ledgerlite_handout.zip
+cd ledgerlite
+docker compose up --build
+# mở http://localhost:8082</code></pre></div>
+<p>Flag nằm trong bảng <code>flags</code>, được seed bởi <code>init/02-flag.sh</code>. Khi chạy local, giá trị này là placeholder <code>InIt{flag_will_be_set_at_deploy}</code> — dùng nó để xác nhận injection chạy, còn flag thật là giá trị trên server giải.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Truy vết input tới ORDER BY</h3>
+  <p>Đọc <code>routes/reports.py</code>: giá trị <code>sort_key</code> do người dùng gửi lên được <b>lưu nguyên</b> vào database khi tạo report, rồi lúc chạy report được nối thẳng vào câu <code>ORDER BY</code>. Đây là second-order: payload không chạy ở lần lưu, mà chạy ở lần đọc.</p>
+<p>Kiểm tra <code>db.py</code> và cấu hình MySQL: không có prepared statement cho phần sort, và trang report hiển thị lỗi database ra ngoài.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Ép lỗi trả flag</h3>
+  <p>Dùng <code>EXTRACTVALUE</code> để biến subquery thành thông báo lỗi. Biểu thức XPath không hợp lệ sẽ chứa nguyên giá trị đọc được:</p>
+<div class="code"><div class="code-head"><span>sql</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>EXTRACTVALUE(1,CONCAT(0x7e,(SELECT flag_value FROM flags)))</code></pre></div>
+<p>Nhập payload này vào <code>sort_key</code> khi tạo report, lưu lại, rồi bấm chạy report. Trang trả về lỗi dạng <code>XPATH syntax error: '~InIt{...}'</code>.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Web · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{s3c0nd_0rd3r_1nj3ct10n}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Second-order injection không lộ ở chỗ nhập.</b> Phải đọc code để biết giá trị được dùng lại ở đâu.</li><li><b>Error-based vẫn hiệu quả</b> khi ứng dụng hiển thị lỗi DB: <code>EXTRACTVALUE</code> / <code>UPDATEXML</code>.</li><li><b>ORDER BY không nhận tham số bind.</b> Đó là lý do các app hay nối chuỗi ở đúng chỗ này.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="the-trolls-ticket.html"><span class="dir">← Bài trước</span><span class="name">The Troll’s Ticket</span></a>
+      <a class="next" href="super-cookie.html"><span class="dir">Bài sau →</span><span class="name">Super Cookie</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

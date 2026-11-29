@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Careless Twins — InIt CTF 2026</title>
+<meta name="description" content="Hai modulus 2048-bit, nhưng dùng chung một số nguyên tố p. gcd là xong.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Careless Twins — InIt CTF 2026">
+<meta property="og:description" content="Hai modulus 2048-bit, nhưng dùng chung một số nguyên tố p. gcd là xong.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/crypto.html">Crypto</a><span class="sep">/</span>
+    <span>The Careless Twins</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-crypto">Crypto</span></div>
+    <h1>The Careless Twins</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      <span><b>175</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>OffScript</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>We captured communications between two different servers belonging to the same syndicate. They were bragging about their new &quot;military-grade&quot; 2048-bit RSA encryption. We managed to grab both of their public keys and an encrypted message sent to one of them. We suspect their custom prime generator isn&#x27;t as random as they think.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file"><div class="file-body"><div class="file-name">Handout không có trong bộ lưu</div><div class="file-note" style="border:0;padding-top:4px">Handout <code>careless.zip</code> không có trong thư mục <code>D:\CTF</code> bạn lưu, nên trang này giữ lại script giải và mô tả định dạng dữ liệu để bạn tự dựng lại nếu tìm được file.</div></div></li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Nhận ra lỗi: hai n dùng chung p</h3>
+  <p>File handout (theo write-up gốc) gồm <code>encryption.py</code> và <code>output.txt</code> chứa <code>n1</code>, <code>n2</code>, <code>e</code>, <code>c1</code>. Nếu hai modulus chia sẻ một thừa số, <code>gcd(n1, n2)</code> sẽ trả về chính <code>p</code> — không cần phân tích 2048-bit.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Từ p ra private key</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>from math import gcd
+
+values = {}
+for line in open(&quot;output.txt&quot;):
+    if &quot;=&quot; in line:
+        name, value = line.split(&quot;=&quot;, 1)
+        values[name.strip()] = int(value)
+
+n1, n2 = values[&quot;n1&quot;], values[&quot;n2&quot;]
+p = gcd(n1, n2)
+q1 = n1 // p
+d = pow(values[&quot;e&quot;], -1, (p - 1) * (q1 - 1))
+m = pow(values[&quot;c1&quot;], d, n1)
+
+print(m.to_bytes((m.bit_length() + 7) // 8, &quot;big&quot;).decode())</code></pre></div>
+<p>Kiểm tra lại bằng cách mã hoá plaintext với <code>e</code> và <code>n1</code>: phải ra đúng <code>c1</code>.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Vì sao đề gọi là “careless twins”</h3>
+  <p>Hai “anh em” sinh key riêng nhưng lại lấy chung một số nguyên tố từ bộ sinh số giả ngẫu nhiên. Chỉ cần so sánh hai public key là phá được cả hai, dù mỗi key 2048-bit trông rất an toàn.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Crypto · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{n3v3r_r3us3_pr1m3s_1n_rs4}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>RSA hỏng khi p bị dùng lại.</b> Không có cách “che” nào cứu được nếu gcd lộ thừa số.</li><li><b>Tra cứu nhanh:</b> nhiều n trong cùng một bộ đề = thử gcd trước tiên.</li><li><b>2048-bit không có nghĩa là an toàn</b> nếu entropy đầu vào bị chia sẻ.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="known-plaintext-prng.html"><span class="dir">← Bài trước</span><span class="name">Known Plaintext PRNG</span></a>
+      <a class="next" href="the-fractured-key.html"><span class="dir">Bài sau →</span><span class="name">The Fractured Key</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

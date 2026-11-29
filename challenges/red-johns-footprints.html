@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red John’s Footprints — InIt CTF 2026</title>
+<meta name="description" content="“Pushing my work” = git push. Từ username ra GitHub, từ GitHub ra một bài Medium đầy flag giả.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Red John’s Footprints — InIt CTF 2026">
+<meta property="og:description" content="“Pushing my work” = git push. Từ username ra GitHub, từ GitHub ra một bài Medium đầy flag giả.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html" aria-current="page">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/osint.html">OSINT</a><span class="sep">/</span>
+    <span>Red John’s Footprints</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-osint">OSINT</span></div>
+    <h1>Red John’s Footprints</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      <span><b>193</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Detectives Lisbon and Patrick are hunting a criminal known as Red John. The cyber unit has recovered a letter he wrote to Patrick:</p><p>“I might be online, I might be offline, but you will never find me, rEdJ0Hn203.”</p><p>P.S. I never stop pushing my work out there.</p><p>Patrick knows the message is meant for him. Help him search for this username online, follow the trail Red John left behind, and find the flag.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Đọc câu P.S. như một lệnh terminal</h3>
+  <p>“I never stop <b>pushing</b> my work” là cách nói bóng của <code>git push</code>. Username <code>rEdJ0Hn203</code> dẫn thẳng tới GitHub: <code>github.com/rEdJ0Hn203/rEdJ0Hn</code>.</p>
+<p>Trong repo có file <code>rEdJ0Hn.md</code> ghi rằng repo trống và để lại link “Read my story here” trỏ sang Medium. File cũng nêu luật chọn: chỉ một dòng là thật, và dòng thật nằm <b>gần chữ <code>teacup</code></b>.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Bài Medium có sáu flag, chỉ một là thật</h3>
+  <p>Mở bài <i>The Man Who Drank Tea and Forgot to Be Angry</i>, dùng Ctrl+F tìm <code>init</code> sẽ thấy sáu ứng viên:</p>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>init{n1c3_try_p4tr1ck}
+init{y0u_f0und_m3_t00_34rly}
+init{th1s_1s_n0t_th3_fl4g}
+init{th1s_1s_n0t_th3_fl4g}
+InIt{th3_truth_w4s_1n_th3_w4t3r}
+init{k33p_s34rch1ng_p4tt}</code></pre></div>
+<p>Ứng viên gần chữ <code>teacup</code> nhất là <code>InIt{th3_truth_w4s_1n_th3_w4t3r}</code>. Đây cũng là dòng duy nhất viết đúng casing <code>InIt</code> — hai tín hiệu độc lập cùng chỉ về một đáp án.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Vì sao không đoán theo nội dung</h3>
+  <p>Năm ứng viên còn lại đều tự nhận là đồ giả (<i>not the flag</i>, <i>too early</i>, <i>keep searching</i>). Nhưng đừng chọn theo lời tự khai — kẻ đặt bẫy luôn viết mồi hấp dẫn hơn đáp án. Hãy chọn theo <b>luật mà repo đưa ra</b> (vị trí gần <code>teacup</code>) và đối chiếu với format đề.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · OSINT · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{th3_truth_w4s_1n_th3_w4t3r}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Đọc ẩn dụ như thuật ngữ kỹ thuật.</b> “Push my work” → git; “my story” → nền tảng viết.</li><li><b>Repo mồi vẫn chứa luật chọn.</b> File README hướng dẫn cách phân biệt thật/giả chính là phần quan trọng nhất.</li><li><b>Format là bộ lọc cuối.</b> Casing <code>InIt</code> loại sạch các flag giả viết <code>init</code>.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="not-to-soon.html"><span class="dir">← Bài trước</span><span class="name">Not to Soon</span></a>
+      <a class="next" href="where-am-i.html"><span class="dir">Bài sau →</span><span class="name">Where Am I?</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

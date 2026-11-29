@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web — InIt CTF 2026</title>
+<meta name="description" content="Second-order SQLi, cookie forgery, ImageMagick file read, pickle bypass và blind SQLi.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Web — InIt CTF 2026">
+<meta property="og:description" content="Second-order SQLi, cookie forgery, ImageMagick file read, pickle bypass và blind SQLi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html" aria-current="page">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span><span>Web</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="dot"></span>5 challenge · 800 điểm</div>
+    <h1>Web</h1>
+    <p class="hero-lede" style="margin-top:16px">Second-order SQLi, cookie forgery, ImageMagick file read, pickle bypass và blind SQLi.</p>
+  </header>
+  <section class="article-body">
+    <ul class="grid">
+      <li class="card" data-card>
+  <a href="../challenges/second.html">
+    <div class="card-top">
+      <span class="card-index">01</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Second</h3>
+    <p>Sort key được lưu vào DB rồi chèn vào ORDER BY: second-order SQL injection.</p>
+    <div class="card-foot"><span>gokong</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/super-cookie.html">
+    <div class="card-top">
+      <span class="card-index">02</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Super Cookie</h3>
+    <p>Flask session cookie ký bằng secret123 — tự ký cookie admin là vào được panel.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/cash-now.html">
+    <div class="card-top">
+      <span class="card-index">03</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Cash Now</h3>
+    <p>SSRF qua avatar lộ upload_dir, rồi CVE-2022-44268 (ImageMagick) đọc file nội bộ qua thumbnail trong cửa sổ 4 giây.</p>
+    <div class="card-foot"><span>gokong</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/super-pickle.html">
+    <div class="card-top">
+      <span class="card-index">04</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Super Pickle</h3>
+    <p>Filter chặn chuỗi trong pickle ngoài; nhét pickle thứ hai đã base64 vào trong là qua.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/super-blind.html">
+    <div class="card-top">
+      <span class="card-index">05</span>
+      <span class="cat cat-web">Web</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>Super Blind</h3>
+    <p>SQLite blind SQLi, oracle bằng tràn số nguyên có điều kiện, đọc flag 37 ký tự bằng binary search.</p>
+    <div class="card-foot"><span>Abdullah Hamdan</span><span class="go">Đọc →</span></div>
+  </a>
+</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

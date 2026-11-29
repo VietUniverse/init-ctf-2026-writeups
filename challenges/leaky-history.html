@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leaky history — InIt CTF 2026</title>
+<meta name="description" content="git log sạch, nhưng ORIG_HEAD và git fsck vẫn giữ commit chứa secrets.env.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="leaky history — InIt CTF 2026">
+<meta property="og:description" content="git log sạch, nhưng ORIG_HEAD và git fsck vẫn giữ commit chứa secrets.env.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/forensics.html">Forensics</a><span class="sep">/</span>
+    <span>leaky history</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-forensics">Forensics</span></div>
+    <h1>leaky history</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Kshitij Raj</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>A developer on the Tanvoro deploy team realised they&#x27;d committed a secrets file to the tanvoro-deploy repo. In a panic they &quot;cleaned it up&quot; — dropped the commit, scrubbed their tracks. The repo looks spotless now: git log shows nothing out of place.</p><p>We recovered a copy of the repository. The secret isn&#x27;t in the history anymore… but git rarely throws anything away. Get it back.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">repo.tar.gz</div>
+    <div class="file-meta">15 KB · sha256 a7af9221f592b5f6…</div>
+  </div>
+  <a class="dl" href="../assets/files/repo.tar.gz" download>Tải về</a>
+  <div class="file-note">Bản sao repo, gồm cả thư mục <code>.git</code>.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Kiểm tra ref còn sót</h3>
+  <p>Giải nén rồi xem <code>.git</code>. <code>git log</code> sạch, nhưng <code>ORIG_HEAD</code> vẫn trỏ tới commit vừa bị drop.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>tar -xzf repo.tar.gz
+cd tanvoro-deploy
+git log --oneline --all
+cat .git/ORIG_HEAD
+git show --stat $(cat .git/ORIG_HEAD)</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">02</span>Đọc blob của secrets.env</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>git ls-tree -r $(cat .git/ORIG_HEAD)
+git cat-file -p &lt;blob-id&gt;</code></pre></div>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>DEPLOY_TOKEN=InIt{d4ngl1ng_c0mm1t_l34k}</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">03</span>Đường dự phòng: git fsck</h3>
+  <p>Nếu <code>ORIG_HEAD</code> không còn, các object mồ côi vẫn nằm trong <code>.git/objects</code> và <code>git fsck</code> sẽ tìm ra.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre id="code-4"><code>import re, subprocess
+
+def git(*args):
+    return subprocess.check_output([&quot;git&quot;, *args])
+
+fsck = git(&quot;fsck&quot;, &quot;--full&quot;, &quot;--unreachable&quot;, &quot;--no-reflogs&quot;)
+for commit in re.findall(rb&quot;unreachable commit ([0-9a-f]{40})&quot;, fsck):
+    for entry in git(&quot;ls-tree&quot;, &quot;-rz&quot;, commit.decode()).split(b&quot;\0&quot;):
+        if not entry:
+            continue
+        meta, path = entry.split(b&quot;\t&quot;, 1)
+        _, kind, oid = meta.split()
+        if kind == b&quot;blob&quot;:
+            content = git(&quot;cat-file&quot;, &quot;blob&quot;, oid.decode())
+            for flag in re.findall(rb&quot;InIt\{[^{}]+\}&quot;, content):
+                print(path.decode(), flag.decode())</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Forensics · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{d4ngl1ng_c0mm1t_l34k}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Xoá commit không xoá object.</b> Cho tới khi gc chạy, blob vẫn nằm trong <code>.git/objects</code>.</li><li><b>Đừng chỉ xem <code>git log</code>.</b> Ref như ORIG_HEAD, FETCH_HEAD, reflog thường giữ lịch sử “đã xoá”.</li><li><b>git fsck --unreachable</b> là lệnh mặc định cho mọi bài git forensics.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="keychain-crumbs.html"><span class="dir">← Bài trước</span><span class="name">keychain-crumbs</span></a>
+      <a class="next" href="beepy.html"><span class="dir">Bài sau →</span><span class="name">Beepy</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locked Notes — InIt CTF 2026</title>
+<meta name="description" content="Note “locked” chỉ là cờ UI; body là BLOB gzip 45 byte, đọc thẳng từ SQLite.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Locked Notes — InIt CTF 2026">
+<meta property="og:description" content="Note “locked” chỉ là cờ UI; body là BLOB gzip 45 byte, đọc thẳng từ SQLite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/forensics.html">Forensics</a><span class="sep">/</span>
+    <span>Locked Notes</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-forensics">Forensics</span></div>
+    <h1>Locked Notes</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Kshitij Raj</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>We pulled the app data from a suspect&#x27;s Android phone during an investigation. The &quot;Secure Notes&quot; app looked locked on the device, but the data folder came off cleanly. We think they stashed something in there.</p><p>Recover the hidden note.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">securenotes_data.tar.gz</div>
+    <div class="file-meta">2 KB · sha256 9970455dc8118dea…</div>
+  </div>
+  <a class="dl" href="../assets/files/securenotes_data.tar.gz" download>Tải về</a>
+  <div class="file-note">App data Android: database, logcat và file cấu hình.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Đọc logcat để biết note nào</h3>
+  <p>Giải nén rồi xem log: ứng dụng ghi log khi mở note khoá, trỏ tới <code>_id = 4</code>. Đây là bước thu hẹp phạm vi trước khi mở database.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>tar -xzf securenotes_data.tar.gz
+rg -n -i &quot;lock|note&quot; securenotes_data --glob &#x27;*.log&#x27; --glob &#x27;*.txt&#x27;</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">02</span>Kiểm tra bản ghi trong SQLite</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>sqlite3 notes.db &quot;SELECT _id, title, is_locked, length(body), hex(substr(body,1,2)) FROM notes WHERE _id = 4;&quot;</code></pre></div>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>4|Recovery Code|1|45|1F8B</code></pre></div>
+<p><code>is_locked = 1</code> chỉ là cờ hiển thị. Hai byte đầu <code>1F 8B</code> là magic của Gzip — nội dung không hề bị mã hoá.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Đọc BLOB dưới dạng bytes</h3>
+  <p>Phải đọc bằng Python (hoặc <code>writefile</code> của sqlite) để tránh hỏng dữ liệu nhị phân; đừng copy-paste từ terminal.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre id="code-4"><code>import sqlite3, gzip
+
+db = sqlite3.connect(&quot;notes.db&quot;)
+body = db.execute(&quot;SELECT body FROM notes WHERE _id=4 AND is_locked=1&quot;).fetchone()[0]
+assert body[:2] == b&quot;\x1f\x8b&quot;
+print(gzip.decompress(body).decode())</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Forensics · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{s3cur3_n0t3s_n0t_s0_s3cur3}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>“Locked” là trạng thái UI, không phải crypto.</b> Kiểm tra magic bytes trước khi giả định phải giải mã.</li><li><b>BLOB phải đọc dạng binary.</b> Chuyển qua text sẽ mất byte và gzip sẽ lỗi.</li><li><b>Logcat là bản đồ.</b> Nó thường chỉ thẳng record cần xem, tiết kiệm thời gian duyệt cả DB.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="deleted-evidence.html"><span class="dir">← Bài trước</span><span class="name">deleted evidence</span></a>
+      <a class="next" href="ec2-dropper.html"><span class="dir">Bài sau →</span><span class="name">ec2-dropper</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

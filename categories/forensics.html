@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forensics — InIt CTF 2026</title>
+<meta name="description" content="Ảnh đĩa, SQLite, pcap, git object và vault mã hoá theo danh tính instance.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Forensics — InIt CTF 2026">
+<meta property="og:description" content="Ảnh đĩa, SQLite, pcap, git object và vault mã hoá theo danh tính instance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span><span>Forensics</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="dot"></span>5 challenge · 800 điểm</div>
+    <h1>Forensics</h1>
+    <p class="hero-lede" style="margin-top:16px">Ảnh đĩa, SQLite, pcap, git object và vault mã hoá theo danh tính instance.</p>
+  </header>
+  <section class="article-body">
+    <ul class="grid">
+      <li class="card" data-card>
+  <a href="../challenges/deleted-evidence.html">
+    <div class="card-top">
+      <span class="card-index">01</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>deleted evidence</h3>
+    <p>NTFS, file bị xoá, MFT record 75. icat rồi gunzip rồi ROT13.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/locked-notes.html">
+    <div class="card-top">
+      <span class="card-index">02</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">100 pts</span>
+    </div>
+    <h3>Locked Notes</h3>
+    <p>Note “locked” chỉ là cờ UI; body là BLOB gzip 45 byte, đọc thẳng từ SQLite.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/ec2-dropper.html">
+    <div class="card-top">
+      <span class="card-index">03</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>ec2-dropper</h3>
+    <p>Vault AES-CBC với key = SHA-256(&quot;s4lt_&quot; + instance-id), và instance-id nằm trong cloud-init log.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/keychain-crumbs.html">
+    <div class="card-top">
+      <span class="card-index">04</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>keychain-crumbs</h3>
+    <p>58 mảnh ZIP gửi qua HTTP POST dạng JSON; ghép theo id, base64, giải nén, tìm backup-key.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li><li class="card" data-card>
+  <a href="../challenges/leaky-history.html">
+    <div class="card-top">
+      <span class="card-index">05</span>
+      <span class="cat cat-forensics">Forensics</span>
+      <span class="card-points">200 pts</span>
+    </div>
+    <h3>leaky history</h3>
+    <p>git log sạch, nhưng ORIG_HEAD và git fsck vẫn giữ commit chứa secrets.env.</p>
+    <div class="card-foot"><span>Kshitij Raj</span><span class="go">Đọc →</span></div>
+  </a>
+</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

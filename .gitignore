@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.od-frames/
+.file-versions/
+.od-skills/
+/image*.png
+/Screenshot_*.jpg
+/index.html.artifact.json
+/The-Ink-That-Bled-Writeup.pdf

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Am I? — InIt CTF 2026</title>
+<meta name="description" content="Một tấm ảnh đường phố, phải ra CITY_COUNTRY_TIMEZONE — và timezone là giờ mùa hè.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where Am I? — InIt CTF 2026">
+<meta property="og:description" content="Một tấm ảnh đường phố, phải ra CITY_COUNTRY_TIMEZONE — và timezone là giờ mùa hè.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html" aria-current="page">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/osint.html">OSINT</a><span class="sep">/</span>
+    <span>Where Am I?</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-osint">OSINT</span></div>
+    <h1>Where Am I?</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      <span><b>202</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>You work in the police IT cell. Late last night, a man was kidnapped. Minutes before his phone died, he managed to send a single photograph. No message, no location, nothing else. The kidnappers took him to the place in this picture, and the phone is now off, so it can’t be traced.</p><p>The investigating team needs to know where to send help, and they need it before the next shift change. Study the photo, work out the city and the country, and add the time standard that place follows while daylight saving time is in effect, so the rescue team can sync its clocks with the local authorities.</p><p>Flag format: InIt{CITY_COUNTRY_TIMEZONE} Use capital letters inside the braces, with words separated by underscores. For the time standard, use its standard abbreviation.</p><div class="fmt">Flag format: <code>InIt{CITY_COUNTRY_TIMEZONE}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">whereami.jpg</div>
+    <div class="file-meta">85 KB · sha256 9066a26b1b9bc345…</div>
+  </div>
+  <a class="dl" href="../assets/files/whereami.jpg" download>Tải về</a>
+  <div class="file-note">Ảnh duy nhất của challenge. Giữ nguyên file gốc để đối chiếu chi tiết.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Chọn đúng chi tiết để so khớp</h3>
+  <p>Ảnh chụp một lối lên bằng bậc đá, vòm gạch phía trên, cửa chớp xanh và lan can hai bên. Đây là kiểu ảnh mà reverse image search rất dễ trả về hàng trăm đô thị cổ Ý giống nhau, nên phải chọn các chi tiết có tính ràng buộc:</p>
+<ul><li>hướng và độ rộng của bậc thang</li><li>vòm gạch bắc ngang lối đi (không phải cổng tò vò rời)</li><li>cửa chớp xanh ở đúng tầng nào so với vòm</li><li>vị trí lan can so với mép tường</li></ul>
+</div><div class="step">
+  <h3><span class="n">02</span>Đừng tin ứng viên đầu tiên</h3>
+  <p>Ảnh gợi tới Corinaldo, một thị trấn tường thành nổi tiếng với các bậc thang. Thử <code>InIt{CORINALDO_ITALY_CEST}</code> sẽ bị từ chối — đây là bẫy rẻ tiền nhưng hiệu quả vì Corinaldo có ảnh rất giống.</p>
+<p>So lại kỹ sẽ thấy hướng bậc và cách vòm gạch nối vào tường không khớp.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Khớp về Via dell’Acquedotto, Perugia</h3>
+  <p>Đối chiếu với <i>Via dell’Acquedotto</i> ở Perugia: bậc thang, vòm gạch, cửa chớp xanh và lan can khớp cả bốn điểm. Trang địa điểm của thành phố Perugia cũng xác nhận đây là đoạn đường dẫn của cầu dẫn nước thời trung cổ.</p>
+<p>Phần timezone: đề hỏi “time standard that place follows while daylight saving time is in effect”, tức giờ mùa hè của Ý — <code>CEST</code> (UTC+2), không phải <code>CET</code>.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · OSINT · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{PERUGIA_ITALY_CEST}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Đọc kỹ câu hỏi thời gian.</b> “while daylight saving time is in effect” là CEST; chọn CET sẽ sai dù địa danh đúng.</li><li><b>Ảnh đô thị cổ châu Âu rất dễ nhầm.</b> Phải khớp nhiều chi tiết cấu trúc cùng lúc, không chỉ “có bậc thang đá”.</li><li><b>Flag format là checklist.</b> CITY_COUNTRY_TIMEZONE viết hoa, ngăn bằng gạch dưới — kiểm tra trước khi submit.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="red-johns-footprints.html"><span class="dir">← Bài trước</span><span class="name">Red John’s Footprints</span></a>
+      <a class="next" href="red-john-returns.html"><span class="dir">Bài sau →</span><span class="name">Red John Returns</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

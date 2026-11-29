@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Cookie — InIt CTF 2026</title>
+<meta name="description" content="Flask session cookie ký bằng secret123 — tự ký cookie admin là vào được panel.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Super Cookie — InIt CTF 2026">
+<meta property="og:description" content="Flask session cookie ký bằng secret123 — tự ký cookie admin là vào được panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html" aria-current="page">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/web.html">Web</a><span class="sep">/</span>
+    <span>Super Cookie</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-web">Web</span></div>
+    <h1>Super Cookie</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Abdullah Hamdan</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>A small office story archive with an administrator area that is restricted to authorized staff. The cookie is unsafe somewhere, but can I really get admin access if the cookie is unsafe?</p><p>http://172.198.60.104:3000</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">Super Cookie.html</div>
+    <div class="file-meta">1 KB · sha256 b5de6dca2e606593…</div>
+  </div>
+  <a class="dl" href="../assets/files/web/Super%20Cookie.html" download>Tải về</a>
+  <div class="file-note">Trang lưu sẵn; CSS đi kèm trong <code>Super Cookie_files/</code>.</div>
+</li><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">Super Cookie_files/style.css</div>
+    <div class="file-meta">1 KB · sha256 fd7ed3737ed96c3d…</div>
+  </div>
+  <a class="dl" href="../assets/files/web/Super%20Cookie_files/style.css" download>Tải về</a>
+  <div class="file-note">Asset của trang đã lưu.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Tìm đường vào admin</h3>
+  <p>Server đã tắt, nhưng handout/landing page lưu lại đủ để thấy cấu trúc. <code>robots.txt</code> để lộ path quản trị (dạng <code>/admin</code> hoặc <code>/administrator</code>). Mở path này lần đầu sẽ được cấp một cookie <code>session</code> của Flask — tức là cookie chứa JSON đã ký, không phải session id ngẫu nhiên.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Kiểm tra cookie</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>flask-unsign --decode --cookie &#x27;&lt;session_cookie&gt;&#x27;</code></pre></div>
+<p>Cookie giải ra có dạng <code>{"role":"guest","username":"visitor"}</code>. Vì nội dung nằm ngay trong cookie, chỉ cần sửa JSON rồi <b>ký lại</b> bằng secret của server.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Lấy secret và ký lại</h3>
+  <p>Secret lộ ra là <code>secret123</code> (đọc từ source/handout hoặc brute bằng wordlist nhỏ với <code>flask-unsign --unsign</code>).</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>flask-unsign --unsign --cookie &#x27;&lt;session_cookie&gt;&#x27; --wordlist wordlist.txt
+flask-unsign --sign --cookie &#x27;{&quot;role&quot;:&quot;admin&quot;,&quot;username&quot;:&quot;admin&quot;}&#x27; --secret secret123 --no-literal-eval</code></pre></div>
+<p>Thay giá trị cookie <code>session</code> trong browser bằng output vừa ký, reload trang admin. Trang hiện <i>Welcome, admin</i> và flag.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Web · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{C00k1e_F0rg3ry_1s_Sup3r}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Flask session là dữ liệu client-side có ký.</b> Lộ secret là mất toàn bộ cơ chế phân quyền.</li><li><b>“Unsafe cookie” = có thể sửa.</b> Chữ ký chỉ bảo vệ tính toàn vẹn, không bảo vệ nếu key công khai/yếu.</li><li><b>Kiểm tra robots.txt và path mặc định</b> trước khi fuzz.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="second.html"><span class="dir">← Bài trước</span><span class="name">Second</span></a>
+      <a class="next" href="cash-now.html"><span class="dir">Bài sau →</span><span class="name">Cash Now</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red John Returns — InIt CTF 2026</title>
+<meta name="description" content="Mười dòng hash và câu hỏi, chỉ lấy dòng lẻ; một hash 32 ký tự không phải MD5 mà là NTLM.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Red John Returns — InIt CTF 2026">
+<meta property="og:description" content="Mười dòng hash và câu hỏi, chỉ lấy dòng lẻ; một hash 32 ký tự không phải MD5 mà là NTLM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html" aria-current="page">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/osint.html">OSINT</a><span class="sep">/</span>
+    <span>Red John Returns</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-osint">OSINT</span></div>
+    <h1>Red John Returns</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Red John has gone quiet, but his account is still active. Patrick suspects he has left something new for him to find. Look for Red John’s trail again, follow it to his latest work, and see whether you can read what he has written.</p><p>Flag format: InIt{...} Lowercase letters, digits and underscores only, with no spaces. If you want to check your answer before submitting, hash the complete flag, including InIt{ and }.</p><p>Example of the format: InIt{example_flag_123}</p><p>https://github.com/rEdJ0Hn203/rEdJ0Hn/blob/main/for_patrick</p><div class="fmt">Flag format: <code>InIt{...} — lowercase, digits, underscores</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">RedJohnReturns_WriteUp.pdf</div>
+    <div class="file-meta">348 KB · sha256 5e71f8479a1cd394…</div>
+  </div>
+  <a class="dl" href="../assets/files/RedJohnReturns_WriteUp.pdf" download>Tải về</a>
+  <div class="file-note">Bản write-up PDF lưu kèm trong bộ đề gốc, dùng để đối chiếu.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>“I never liked even company” → chỉ lấy dòng lẻ</h3>
+  <p>File <code>for_patrick</code> có mười mục trộn hash với câu hỏi, kèm hai câu: <i>“I never liked even company.”</i> và <i>“Five of these are mine.”</i>.</p>
+<p>Ghép hai câu lại: bỏ các mục chẵn, lấy mục 1, 3, 5, 7, 9 — đúng năm giá trị.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Bốn giá trị đầu đọc thẳng ra</h3>
+  <ul><li>Mục 1 — MD5 → tra ngược được <code>smiley</code>.</li><li>Mục 3 — câu hỏi năm nào có Morris worm → <code>1988</code>.</li><li>Mục 5 — SHA-256 → tra ngược được <code>teacup</code>.</li><li>Mục 7 — cổng mặc định của RDP → <code>3389</code>.</li></ul>
+<p>Bốn cái tên này không phải ngẫu nhiên: chúng chính là manh mối của challenge OSINT trước đó (Red John’s Footprints dùng <code>teacup</code>), nên có thể đối chiếu chéo để tự tin.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Hash 32 ký tự cuối: không phải MD5</h3>
+  <p>Giá trị <code>9d7f37db9e15ce06e8274a36bdd6cce3</code> dài 32 hex, nhưng thử MD5 với rockyou, từ điển Anh, biến thể số… đều trượt. 32 hex còn là độ dài của <b>NTLM</b> — MD4 trên chuỗi UTF-16LE.</p>
+<p>Thử NTLM với <code>lisbon</code> thì khớp chính xác.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>from hashlib import md5, sha256
+from Crypto.Hash import MD4
+
+assert md5(b&quot;smiley&quot;).hexdigest() == &quot;d1b145842e9b731a66eef0ee6fc33497&quot;
+assert sha256(b&quot;teacup&quot;).hexdigest() == &quot;417f1824ba04658978262aea110b75724ed39c984ccbed0b5c56a7ad801d0f1c&quot;
+assert MD4.new(&quot;lisbon&quot;.encode(&quot;utf-16le&quot;)).hexdigest() == &quot;9d7f37db9e15ce06e8274a36bdd6cce3&quot;
+print(&quot;smiley / 1988 / teacup / 3389 / lisbon&quot;)</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">04</span>Ghép flag — và cái bẫy hash kiểm tra</h3>
+  <p>Năm giá trị: <code>smiley</code>, <code>1988</code>, <code>teacup</code>, <code>3389</code>, <code>lisbon</code>. File hướng dẫn nói “all in lowercase with nothing in between” và cho SHA-256 của chuỗi ghép bắt đầu bằng <code>aa999a60</code>.</p>
+<p>Chuỗi không dấu phân cách khớp hash đó nhưng <b>bị server từ chối</b>. Lý do: đề ghi rõ “lowercase letters, digits and <b>underscores</b> only”. Ghép bằng gạch dưới mới đúng, dù hash “xác minh” trong file không khớp (hash đó tính trên biến thể không gạch dưới).</p>
+<p>Bài học: khi hash xác minh và format đề mâu thuẫn, format của hệ thống chấm là thứ quyết định.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · OSINT · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{smiley_1988_teacup_3389_lisbon}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>32 hex ≠ MD5.</b> Còn NTLM, LM, hay nửa đầu SHA-256 — thử hết trước khi kết luận “không crack được”.</li><li><b>Hash xác minh có thể sai.</b> Đề bài ghi format rõ ràng thì ưu tiên format.</li><li><b>Chuỗi 5 mảnh thường theo thứ tự xuất hiện.</b> Ở đây là word, năm, word, số, thành phố.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="where-am-i.html"><span class="dir">← Bài trước</span><span class="name">Where Am I?</span></a>
+      <a class="next" href="the-ink-that-bled.html"><span class="dir">Bài sau →</span><span class="name">The Ink That Bled</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

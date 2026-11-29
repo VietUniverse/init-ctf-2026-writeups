@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weird Sound — InIt CTF 2026</title>
+<meta name="description" content="Bảy làn tần số bật/tắt theo nhịp 0,05 s: đó là font điểm 7×5 vẽ thành ảnh.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Weird Sound — InIt CTF 2026">
+<meta property="og:description" content="Bảy làn tần số bật/tắt theo nhịp 0,05 s: đó là font điểm 7×5 vẽ thành ảnh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html" aria-current="page">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/misc.html">Misc</a><span class="sep">/</span>
+    <span>Weird Sound</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-misc">Misc</span></div>
+    <h1>Weird Sound</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Abdullah Hamdan</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Every heard of spectrum analyzer?</p><p>Wrap the answer in InIt{}</p><div class="fmt">Flag format: <code>InIt{}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">ws_audio.wav</div>
+    <div class="file-meta">659 KB · sha256 fa365864a6e674e3…</div>
+  </div>
+  <a class="dl" href="../assets/files/ws_audio.wav" download>Tải về</a>
+  <div class="file-note">File WAV ~675 KB.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Nhìn phổ, đếm làn</h3>
+  <p>Mở spectrogram sẽ thấy đúng <b>bảy</b> làn tần số cố định, mỗi làn bật/tắt theo thời gian — không phải chữ Morse, không phải DTMF.</p>
+<p>Khoảng thời gian hoạt động chia hết thành các ô 0,05 s; nhóm thành 22 ký tự rộng 5 cột, cách nhau 1 cột.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Lấy mẫu và dựng ma trận nhị phân</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.io import wavfile
+from scipy.signal import spectrogram
+
+rate, audio = wavfile.read(&quot;ws_audio.wav&quot;)
+if audio.ndim &gt; 1:
+    audio = audio.mean(axis=1)
+
+f, t, sxx = spectrogram(audio, rate, nperseg=1024, noverlap=768)
+
+# bảy làn tần số: lấy theo đỉnh năng lượng trong dải 300-3000 Hz
+bands = np.linspace(400, 2600, 7)
+energies = np.array([sxx[np.abs(f - b).argmin()] for b in bands])
+
+start, stop = 0, energies.shape[1]
+sample_times = np.arange(t[0], t[-1], 0.05)
+idx = np.abs(t[:, None] - sample_times[None, :]).argmin(axis=0)
+sampled = energies[:, idx]
+
+bits = sampled &gt; sampled.mean(axis=1, keepdims=True)
+matrix = bits[::-1]
+
+plt.figure(figsize=(16, 2.5))
+plt.imshow(matrix, cmap=&quot;gray_r&quot;, interpolation=&quot;nearest&quot;, aspect=&quot;equal&quot;)
+plt.axis(&quot;off&quot;)
+plt.savefig(&quot;decoded-matrix.png&quot;, bbox_inches=&quot;tight&quot;, pad_inches=0, dpi=200)</code></pre></div>
+<p>Mở <code>decoded-matrix.png</code>: các ô đen tạo thành chữ đọc được. Vì font là 5×7, phải chỉnh ngưỡng theo từng làn (mỗi làn có mức nền khác nhau) thì chữ mới sắc.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Đọc kết quả</h3>
+  <p>Ảnh cuối cho chuỗi <code>W0ah_Y0u_S33_M3!</code>. Đây là lý do đề hỏi “heard of spectrum analyzer?” — không cần nghe, chỉ cần nhìn.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Misc · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{W0ah_Y0u_S33_M3!}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Spectrogram biến âm thanh thành ảnh.</b> Nhiều bài misc chỉ cần nhìn phổ là xong.</li><li><b>Đếm cấu trúc trước khi code.</b> 7 làn × nhịp 0,05 s = font 5×7; biết trước sẽ chọn đúng tham số.</li><li><b>Ngưỡng phải theo từng làn.</b> Dùng một ngưỡng chung thường ra ảnh nhoè.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="beepy.html"><span class="dir">← Bài trước</span><span class="name">Beepy</span></a>
+      <a class="next" href="hidden-giveaway.html"><span class="dir">Bài sau →</span><span class="name">hidden giveaway</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

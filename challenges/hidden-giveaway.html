@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hidden giveaway — InIt CTF 2026</title>
+<meta name="description" content="QR trên bản đồ thiếu góc; hint của BTC dẫn tới một trang chứa Base64.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="hidden giveaway — InIt CTF 2026">
+<meta property="og:description" content="QR trên bản đồ thiếu góc; hint của BTC dẫn tới một trang chứa Base64.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html" aria-current="page">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/misc.html">Misc</a><span class="sep">/</span>
+    <span>hidden giveaway</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-misc">Misc</span></div>
+    <h1>hidden giveaway</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>pri4cy</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Planning a trip across India? This tourist map might have something extra hidden in plain sight.</p><p>Take a closer look at the image and uncover what it has to offer.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">india_tourist_map.png</div>
+    <div class="file-meta">1.1 MB · sha256 8c64f4e491913801…</div>
+  </div>
+  <a class="dl" href="../assets/files/india_tourist_map.png" download>Tải về</a>
+  <div class="file-note">Ảnh PNG ~1,1 MB.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Thử hướng “thuần ảnh” trước</h3>
+  <p>Ảnh có một QR nhưng bị thiếu/che góc nên không scan được. Kiểm tra các kênh màu, LSB, và strings trong PNG đều không ra gì — lớp ẩn không nằm trong pixel.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Theo hint của BTC</h3>
+  <p>Hint trên Discord của giải dẫn tới <code>ctf.pir4cy.com/giveaway</code>. Trang này trả về một chuỗi Base64.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>curl -s https://ctf.pir4cy.com/giveaway</code></pre></div>
+<p>Decode chuỗi, xoá dấu <code>{</code> thừa ở đầu và newline ở cuối để về đúng format <code>InIt{...}</code>.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Chuẩn hoá kết quả</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>import base64, re
+
+raw = &quot;&lt;chuỗi_base64_lấy_từ_trang&gt;&quot;
+text = base64.b64decode(raw).decode().strip()
+match = re.search(r&quot;InIt\{[^{}]*\}&quot;, text)
+print(match.group(0) if match else repr(text))</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Misc · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{h1d1ng_1n_b1ue_l1gh7}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Hint của BTC là một phần của đề.</b> Khi ảnh “gần như” đủ nhưng không đủ, hãy đọc hint.</li><li><b>Kiểm tra cả kênh màu trước khi bỏ.</b> “Blue light” trong flag nhắc rằng đã có người thử đúng hướng nhưng sai lớp.</li><li><b>Chuẩn hoá chuỗi decode</b> (bỏ brace thừa, newline) trước khi kết luận format sai.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="weird-sound.html"><span class="dir">← Bài trước</span><span class="name">Weird Sound</span></a>
+      <a class="next" href="camera-lost-found.html"><span class="dir">Bài sau →</span><span class="name">Camera Lost &amp; Found</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

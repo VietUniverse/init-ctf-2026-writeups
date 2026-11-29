@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Layers — InIt CTF 2026</title>
+<meta name="description" content="Base64 rồi ROT13. Hai lớp, cả hai đều không phải mã hoá.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two Layers — InIt CTF 2026">
+<meta property="og:description" content="Base64 rồi ROT13. Hai lớp, cả hai đều không phải mã hoá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/crypto.html">Crypto</a><span class="sep">/</span>
+    <span>Two Layers</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-crypto">Crypto</span></div>
+    <h1>Two Layers</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      <span><b>225</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>We intercepted this string from a careless admin. He swore he&#x27;d &quot;double-encoded it for safety.&quot; Prove him wrong.</p><p>VmFWZ3tlMGdfZ3UzYV9vNjRfMWZfYTBnX2YzcGhlMWdsfQ== Flag format: InIt{...}</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Nhận diện lớp đầu</h3>
+  <p>Chuỗi chỉ gồm chữ và số, kết thúc bằng <code>==</code> — dấu padding đặc trưng của Base64. Decode một lần được:</p>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>VaVg{e0g_gu3a_o64_1f_a0g_f3phe1gl}</code></pre></div>
+<p>Kết quả vẫn còn dấu ngoặc nhọn và cấu trúc flag, nhưng prefix là <code>VaVg</code> chứ không phải <code>InIt</code>.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Nhận ra lớp thứ hai từ prefix</h3>
+  <p>So <code>VaVg</code> với <code>InIt</code>: V→I, a→n, V→I, g→t — đều là dịch 13 ký tự trong bảng chữ cái. Đó là ROT13, và áp lên toàn chuỗi (chữ số, gạch dưới, ngoặc giữ nguyên).</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Script kiểm tra hai chiều</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>import base64, codecs
+
+encoded = &quot;VmFWZ3tlMGdfZ3UzYV9vNjRfMWZfYTBnX2YzcGhlMWdsfQ==&quot;
+layer1 = base64.b64decode(encoded).decode()
+flag = codecs.decode(layer1, &quot;rot_13&quot;)
+
+print(layer1)
+print(flag)
+
+# kiểm tra ngược: encode lại phải ra chuỗi ban đầu
+assert base64.b64encode(codecs.decode(flag, &quot;rot_13&quot;).encode()).decode() == encoded
+print(&quot;round-trip OK&quot;)</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Crypto · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{r0t_th3n_b64_1s_n0t_s3cur1ty}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Base64 không phải mã hoá.</b> Nó chỉ đổi biểu diễn; bất kỳ ai cũng decode được trong một lệnh.</li><li><b>ROT13 cũng vậy.</b> “Double-encoded for safety” là câu đùa của đề — hai lớp encoding không thêm chút bảo mật nào.</li><li><b>Prefix luôn là điểm neo.</b> So prefix lạ với <code>InIt</code> để đoán phép dịch (ROT13 cho ra chênh lệch 13 đều nhau).</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="the-ink-that-bled.html"><span class="dir">← Bài trước</span><span class="name">The Ink That Bled</span></a>
+      <a class="next" href="le-chiffre.html"><span class="dir">Bài sau →</span><span class="name">Le Chiffre</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

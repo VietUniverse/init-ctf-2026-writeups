@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keychain-crumbs — InIt CTF 2026</title>
+<meta name="description" content="58 mảnh ZIP gửi qua HTTP POST dạng JSON; ghép theo id, base64, giải nén, tìm backup-key.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="keychain-crumbs — InIt CTF 2026">
+<meta property="og:description" content="58 mảnh ZIP gửi qua HTTP POST dạng JSON; ghép theo id, base64, giải nén, tìm backup-key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html" aria-current="page">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/forensics.html">Forensics</a><span class="sep">/</span>
+    <span>keychain-crumbs</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-forensics">Forensics</span></div>
+    <h1>keychain-crumbs</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>Kshitij Raj</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Marcus Reid, a senior developer at Tanvoro Systems — a studio that builds macOS and iOS software — installed a &quot;cracked&quot; copy of a paid productivity app from an unofficial mirror after his trial expired. Minutes later his MacBook began reaching out to an unfamiliar host posing as an Apple iCloud service. Our network sensor flagged the anomaly and captured full traffic before the workstation could be isolated.</p><p>Triage confirmed an information-stealer had swept Marcus&#x27;s home directory — browser credentials, his login Keychain, and system data — and shipped it to an attacker-controlled server. Stakeholders need to know exactly what left the network. Threat intel believes the operators were careless: they tunnelled everything over plaintext HTTP, and one stolen item appears to carry a secret the attacker meant to keep hidden.</p><p>You have one artifact — the packet capture from the incident. Reconstruct what the stealer exfiltrated, profile the compromised host, and recover the secret the attackers accidentally leaked in the clear.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">capture.zip</div>
+    <div class="file-meta">12 KB · sha256 88da2d6b4e259197…</div>
+  </div>
+  <a class="dl" href="../assets/files/capture.zip" download>Tải về</a>
+  <div class="file-note">Chứa <code>capture.pcap</code> (~78 KB).</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Lọc HTTP POST — toàn bộ là plaintext</h3>
+  <p>Đề nói rõ “tunnelled everything over plaintext HTTP”. Trong Wireshark dùng filter <code>http.request.method == "POST"</code>, thấy các request tới <code>update.icloud-sync.cc/api/collect</code>, body JSON có hai trường <code>id</code> và <code>part</code>.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>tshark -r capture.pcap -Y &#x27;http.request.method == &quot;POST&quot;&#x27; -T fields -e http.file_data &gt; bodies.hex</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">02</span>Ghép 58 mảnh theo id</h3>
+  <p>Các mảnh được đánh số 0–57 và gửi xáo trộn. Nối đúng thứ tự rồi base64-decode sẽ ra ZIP (bắt đầu bằng <code>PK</code>).</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>import base64, json
+from pathlib import Path
+
+parts = {}
+for line in Path(&quot;bodies.hex&quot;).read_text().splitlines():
+    if not line.strip():
+        continue
+    body = bytes.fromhex(line.strip().replace(&quot;:&quot;, &quot;&quot;))
+    obj = json.loads(body)
+    idx = int(obj[&quot;id&quot;])
+    if idx in parts:
+        assert parts[idx] == obj[&quot;part&quot;]
+    parts[idx] = obj[&quot;part&quot;]
+
+assert sorted(parts) == list(range(58))
+blob = base64.b64decode(&quot;&quot;.join(parts[i] for i in range(58)), validate=True)
+assert blob.startswith(b&quot;PK&quot;)
+Path(&quot;recovered.zip&quot;).write_bytes(blob)
+print(&quot;recovered.zip&quot;, len(blob), &quot;bytes&quot;)</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">03</span>Tìm secret trong Keychain dump</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>unzip -o recovered.zip -d recovered
+rg -n -C 3 &#x27;backup-key&#x27; recovered/exfil/Library/Keychains/keychain_dump.txt</code></pre></div>
+<p>Giá trị của <code>backup-key</code> là base64; decode là ra flag. Đây là “secret the attacker meant to keep hidden” — họ quên rằng nó đi qua HTTP không mã hoá.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Forensics · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{k3ych4in_crumbs_l34k3d_0v3r_pl41n_http}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>HTTP là văn bản.</b> Exfil qua plaintext HTTP thì mọi thứ — kể cả ZIP — đều đọc được.</li><li><b>Chunking không phải bảo vệ.</b> Chia nhỏ và xáo thứ tự chỉ là obfuscation; id trong JSON tự sắp lại.</li><li><b>Kiểm tra magic bytes sau khi decode</b> để chắc thứ tự ghép đúng (<code>PK</code> cho ZIP).</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="ec2-dropper.html"><span class="dir">← Bài trước</span><span class="name">ec2-dropper</span></a>
+      <a class="next" href="leaky-history.html"><span class="dir">Bài sau →</span><span class="name">leaky history</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

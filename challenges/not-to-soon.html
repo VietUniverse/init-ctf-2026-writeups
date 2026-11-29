@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not to Soon — InIt CTF 2026</title>
+<meta name="description" content="Một tài khoản Instagram không bio, không mặt. Flag bị cắt làm đôi, giấu ở hai bài đăng khác nhau.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Not to Soon — InIt CTF 2026">
+<meta property="og:description" content="Một tài khoản Instagram không bio, không mặt. Flag bị cắt làm đôi, giấu ở hai bài đăng khác nhau.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html" aria-current="page">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/osint.html">OSINT</a><span class="sep">/</span>
+    <span>Not to Soon</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-osint">OSINT</span></div>
+    <h1>Not to Soon</h1>
+    <div class="article-meta">
+      <span><b>50</b> điểm</span><span class="sep">·</span>
+      <span><b>125</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Three weeks ago, a quiet account went live. No bio, no followers, no face. Just a handful of posts and one message repeated again and again: “not so soon.”</p><p>Then, a few days later, the tone shifted. The captions started to read like a countdown. Whoever is behind it wants something to be found, but only by people who look closely.</p><p>We don’t know who they are or what they’re waiting for. We do know they’ve left something behind, in pieces, and the pieces aren’t all where you’d expect.</p><p>Start with the account: @not_so_soon_</p><p>Read everything. Not every message is meant to be seen at first glance.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Tìm đúng tài khoản</h3>
+  <p>Handle được cho thẳng: <code>@not_so_soon_</code>. Tìm trên Instagram ra một tài khoản không bio, không ảnh đại diện, tên hiển thị <i>At the right place</i>, đúng ba bài — khớp mô tả “quiet account”.</p>
+<p>Việc cần làm không phải đoán mật mã mà là đọc hết ba bài: ảnh, caption và <b>comment</b>. Câu “the pieces aren’t all where you’d expect” là gợi ý rằng mảnh flag nằm ở hai nơi khác loại nhau.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Bài mới nhất giữ phần cuối</h3>
+  <p>Ảnh trong bài mới nhất có dòng chữ <code>but_f0und_1t}</code>. Có dấu <code>}</code> đóng nên gần như chắc chắn đây là nửa sau của flag.</p>
+<p>Lưu ý: mảnh này nằm <b>trong nội dung ảnh</b>, không phải caption — nên phải phóng to ảnh hoặc tải về xem, đọc caption sẽ không thấy.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Bài thứ hai giữ phần đầu</h3>
+  <p>Bài thứ hai là ảnh một chiếc đồng hồ với nhãn <i>Celestial Timepiece</i> và <i>MAKER: OVIDIUS, C.1650</i>. Hai nhãn này là mồi nhử, không dẫn tới đâu.</p>
+<p>Thứ thật sự có giá trị nằm ở comment: <code>InIt{n0t_s0_s00n_</code> — mở đầu bằng <code>InIt{</code> và kết thúc bằng dấu gạch dưới, chờ được nối tiếp.</p>
+</div><div class="step">
+  <h3><span class="n">04</span>Nối hai mảnh</h3>
+  <p>Ghép phần đầu ở comment bài 2 với phần cuối trong ảnh bài mới nhất, giữ nguyên thứ tự:</p>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>InIt{n0t_s0_s00n_  +  but_f0und_1t}
+= InIt{n0t_s0_s00n_but_f0und_1t}</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · OSINT · 50 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{n0t_s0_s00n_but_f0und_1t}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Đọc comment, không chỉ ảnh.</b> Chỗ giấu phổ biến nhất của OSINT Instagram là comment và alt text.</li><li><b>Nhãn trên ảnh có thể là mồi.</b> Tên đồng hồ, tên maker đẹp và cụ thể thường chỉ để kéo người giải đi sai hướng.</li><li><b>Flag bị chia thì ghép theo dấu ngoặc.</b> Một nửa có <code>{</code>, nửa kia có <code>}</code> — thứ tự gần như luôn tự lộ.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <span class="spacer"></span>
+      <a class="next" href="red-johns-footprints.html"><span class="dir">Bài sau →</span><span class="name">Red John’s Footprints</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

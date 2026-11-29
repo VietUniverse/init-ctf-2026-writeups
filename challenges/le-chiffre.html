@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Chiffre — InIt CTF 2026</title>
+<meta name="description" content="“Giờ mà mọi thứ im lặng” = MIDNIGHT, và đó là key Vigenère.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Le Chiffre — InIt CTF 2026">
+<meta property="og:description" content="“Giờ mà mọi thứ im lặng” = MIDNIGHT, và đó là key Vigenère.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/crypto.html">Crypto</a><span class="sep">/</span>
+    <span>Le Chiffre</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-crypto">Crypto</span></div>
+    <h1>Le Chiffre</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      <span><b>219</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Harsh Agarwal</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>A message was left on an old forum, along with a note: &quot;The key is the hour when everything goes quiet.&quot;</p><p>UvLg{d1m3u3k3_i4a_q0g_bn3_4uli3z}</p><p>Flag format: InIt{...}</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Đoán key từ câu đố</h3>
+  <p>“The hour when everything goes quiet” = <b>MIDNIGHT</b> (nửa đêm). Đây là key ứng viên cho Vigenère.</p>
+<p>Kiểm tra bằng prefix đã biết: lấy ký tự ciphertext trừ plaintext (A=0…Z=25).</p>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>U(20) - I(8)  = 12 -&gt; M
+v(21) - n(13) =  8 -&gt; I
+L(11) - I(8)  =  3 -&gt; D
+g(6)  - t(19) = 13 mod 26 -&gt; N</code></pre></div>
+<p>Bốn chênh lệch ghép thành <code>MIDN</code> — khớp bốn chữ đầu của <code>MIDNIGHT</code>. Key đúng.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Một chi tiết dễ sai: key chỉ tiến khi gặp chữ cái</h3>
+  <p>Chuỗi có chữ số và gạch dưới. Nếu đẩy key ở mọi ký tự thì sau vài bước sẽ lệch và ra rác. Vigenère chỉ áp lên chữ cái, nên bộ đếm key chỉ tăng khi ký tự hiện tại là alpha.</p>
+<p>Ví dụ: <code>UvLg</code> dùng <code>MIDN</code>; sang <code>d1m</code>, key là <code>I</code> cho <code>d→v</code>, <code>1</code> giữ nguyên, rồi <code>G</code> cho <code>m→g</code>.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Giải toàn chuỗi</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>ciphertext = &quot;UvLg{d1m3u3k3_i4a_q0g_bn3_4uli3z}&quot;
+key = &quot;MIDNIGHT&quot;
+out = []
+ki = 0
+
+for ch in ciphertext:
+    if ch.isalpha():
+        base = ord(&quot;A&quot;) if ch.isupper() else ord(&quot;a&quot;)
+        shift = ord(key[ki % len(key)]) - ord(&quot;A&quot;)
+        out.append(chr((ord(ch) - base - shift) % 26 + base))
+        ki += 1
+    else:
+        out.append(ch)
+
+print(&quot;&quot;.join(out))</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Crypto · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{v1g3n3r3_w4s_n0t_th3_4nsw3r}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Known-plaintext luôn thắng.</b> Prefix <code>InIt</code> đủ để xác nhận key trong bốn bước.</li><li><b>Xử lý ký tự không phải chữ cái cho đúng.</b> Đây là lỗi phổ biến nhất khi tự viết Vigenère.</li><li><b>Flag tự châm biếm.</b> “Vigenère was not the answer” — nhưng với đề này thì đúng là Vigenère.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="two-layers.html"><span class="dir">← Bài trước</span><span class="name">Two Layers</span></a>
+      <a class="next" href="known-plaintext-prng.html"><span class="dir">Bài sau →</span><span class="name">Known Plaintext PRNG</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

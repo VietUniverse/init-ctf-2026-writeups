@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera Lost &amp; Found — InIt CTF 2026</title>
+<meta name="description" content="42 ảnh, một ảnh có ImageDescription là URL; mở URL rồi base64-decode.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Camera Lost &amp; Found — InIt CTF 2026">
+<meta property="og:description" content="42 ảnh, một ảnh có ImageDescription là URL; mở URL rồi base64-decode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html" aria-current="page">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/misc.html">Misc</a><span class="sep">/</span>
+    <span>Camera Lost &amp; Found</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-misc">Misc</span></div>
+    <h1>Camera Lost &amp; Found</h1>
+    <div class="article-meta">
+      <span><b>100</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>pri4cy</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>A digital camera was found abandoned, containing several photographs from what appears to be an ordinary trip.</p><p>The owner is nowhere to be found, but perhaps they left something behind in one of these pictures.</p><p>Can you investigate the images and recover what was hidden?</p><p>Password - camera-found</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">2026-india-trip.7z</div>
+    <div class="file-meta">75.9 MB · sha256 dfc655c613941332…</div>
+  </div>
+  <a class="dl" href="../assets/files/2026-india-trip.7z" download>Tải về</a>
+  <div class="file-note">Archive ~80 MB, mật khẩu <code>camera-found</code>. Nên giải nén một lần rồi mới chạy exiftool.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Giải nén</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>7z x 2026-india-trip.7z -pcamera-found -o2026-india-trip</code></pre></div>
+<p>Bên trong là 42 ảnh JPEG của một chuyến đi Ấn Độ. Tên file đánh số kiểu <code>IMG_xx.jpg</code>.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>So sánh ImageDescription của mọi ảnh</h3>
+  <div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>exiftool -r -ImageDescription -FileName 2026-india-trip</code></pre></div>
+<p>41 ảnh có description rỗng hoặc vô nghĩa; duy nhất <code>IMG_38.jpg</code> có một URL. Đây là “something they left behind”.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Mở URL và decode</h3>
+  <p>Trang đích hiển thị <code>SW5JdHtoMWQxbmdfMW5fbTN0YWQ0dDR9Cg==</code>. Base64-decode (và strip newline) là ra flag.</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>python -c &quot;import base64; print(base64.b64decode(&#x27;SW5JdHtoMWQxbmdfMW5fbTN0YWQ0dDR9Cg==&#x27;).decode().strip())&quot;</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Misc · 100 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{h1d1ng_1n_m3tad4t4}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>EXIF là nơi giấu kinh điển.</b> <code>exiftool -a -G1</code> trên toàn bộ ảnh là bước đầu bắt buộc.</li><li><b>Outlier là manh mối.</b> 41 ảnh giống nhau, 1 ảnh khác — chính là ảnh cần xem.</li><li><b>Dấu vết có thể ở ngoài ảnh.</b> URL trong metadata dẫn sang một trang khác, nơi flag thật nằm.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="hidden-giveaway.html"><span class="dir">← Bài trước</span><span class="name">hidden giveaway</span></a>
+      <a class="next" href="the-last-announcement.html"><span class="dir">Bài sau →</span><span class="name">The Last Announcement</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

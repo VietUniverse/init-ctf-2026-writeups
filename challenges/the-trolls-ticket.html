@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Troll’s Ticket — InIt CTF 2026</title>
+<meta name="description" content="PDF thực chất là ZIP, bốn chặng Delhi → Mumbai → Chennai → Kolkata, mỗi ảnh giấu archive tiếp theo.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Troll’s Ticket — InIt CTF 2026">
+<meta property="og:description" content="PDF thực chất là ZIP, bốn chặng Delhi → Mumbai → Chennai → Kolkata, mỗi ảnh giấu archive tiếp theo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html" aria-current="page">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/misc.html">Misc</a><span class="sep">/</span>
+    <span>The Troll’s Ticket</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-misc">Misc</span></div>
+    <h1>The Troll’s Ticket</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>pri4cy</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>Congratulations on winning the Indian Railways Golden Diamond Tour!</p><p>Unfortunately, someone has tampered with your ticket. Your journey passes through Delhi, Mumbai, Chennai, and Kolkata, but the files may not be what they appear to be.</p><p>Follow the trail, recover your ticket, and claim your prize.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">challenge_1.zip</div>
+    <div class="file-meta">2.5 MB · sha256 96b0f995560f0faf…</div>
+  </div>
+  <a class="dl" href="../assets/files/challenge_1.zip" download>Tải về</a>
+  <div class="file-note">Gồm <code>IRCTC_Tatkal_Hack.pdf</code>, <code>outer_wordlist.txt</code> và <code>README.txt</code>.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>File “PDF” thật ra là ZIP</h3>
+  <p>Kiểm tra magic bytes: <code>IRCTC_Tatkal_Hack.pdf</code> mở đầu bằng <code>PK</code>, không phải <code>%PDF</code>. Đổi đuôi thành .zip hoặc mở trực tiếp bằng Python.</p>
+<p>Archive được bảo vệ bằng mật khẩu. Dùng <code>outer_wordlist.txt</code> để thử: candidate thứ <b>62.868</b> là <code>railwaystationroyaljourney</code>. Giải nén ra <code>README.txt</code>, <code>delhi.jpg</code>, <code>delhi_wordlist.txt</code>.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>import zipfile
+
+with zipfile.ZipFile(&quot;IRCTC_Tatkal_Hack.pdf&quot;) as zf:
+    for i, pw in enumerate(open(&quot;outer_wordlist.txt&quot;, encoding=&quot;utf-8&quot;, errors=&quot;ignore&quot;), 1):
+        try:
+            zf.extractall(&quot;stage0&quot;, pwd=pw.strip().encode())
+            print(&quot;password:&quot;, pw.strip(), &quot;at&quot;, i)
+            break
+        except Exception:
+            pass</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">02</span>Bốn chặng, bốn wordlist</h3>
+  <p>Mỗi ảnh thành phố là một JPEG có ZIP/DATA nối phía sau. Wordlist đi kèm mở được archive đó, và archive chứa ảnh thành phố tiếp theo:</p>
+<div class="table-wrap"><table><thead><tr><th>Ảnh</th><th>Wordlist</th><th>Mật khẩu</th><th>Ra được</th></tr></thead><tbody>
+<tr><td class="num">delhi.jpg</td><td class="num">delhi_wordlist.txt</td><td><code>cholebhature</code></td><td>mumbai.jpg</td></tr>
+<tr><td class="num">mumbai.jpg</td><td class="num">mumbai_wordlist.txt</td><td><code>vada_pav</code></td><td>chennai.jpg</td></tr>
+<tr><td class="num">chennai.jpg</td><td class="num">chennai_wordlist.txt</td><td><code>mylapore</code></td><td>kolkata.jpg</td></tr>
+</tbody></table></div>
+<p>File <code>mumbai.txt</code> nhắc “look for data beyond its visible contents” — tức là tìm phần nối sau <code>FFD9</code> (kết thúc JPEG).</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>from pathlib import Path
+
+for name in [&quot;delhi.jpg&quot;, &quot;mumbai.jpg&quot;, &quot;chennai.jpg&quot;]:
+    data = Path(name).read_bytes()
+    end = data.rindex(b&quot;\xFF\xD9&quot;) + 2
+    tail = data[end:]
+    Path(name + &quot;.bin&quot;).write_bytes(tail)
+    print(name, &quot;tail&quot;, len(tail), tail[:4])</code></pre></div>
+</div><div class="step">
+  <h3><span class="n">03</span>Chặng cuối: PDF nối sau ảnh Kolkata</h3>
+  <p>Lần này phần nối không phải ZIP mà là một PDF mã hoá, bắt đầu từ <code>%PDF</code>.</p>
+<div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre id="code-3"><code>from pathlib import Path
+
+data = Path(&quot;kolkata.jpg&quot;).read_bytes()
+Path(&quot;kolkata.pdf&quot;).write_bytes(data[data.index(b&quot;%PDF&quot;):])</code></pre></div>
+<p>Mật khẩu nằm trong <code>outer_wordlist.txt</code>: candidate thứ <b>56.890</b> là <code>peacock</code>. Mở PDF bằng mật khẩu này sẽ thấy tấm vé và flag in bên dưới.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Misc · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{j0urney_4cr0ss_1ndia}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Đuôi file không đáng tin.</b> Luôn xem magic bytes trước khi mở bằng ứng dụng mặc định.</li><li><b>Wordlist đi kèm luôn là chìa khoá.</b> Đếm thứ tự candidate cũng là một kỹ năng.</li><li><b>Polyglot file:</b> JPEG + ZIP + PDF có thể sống chung một file; đọc từ marker của định dạng phía sau.</li><li><b>Đi theo thứ tự đề cho.</b> Delhi → Mumbai → Chennai → Kolkata chính là thứ tự mở khoá, không phải gợi ý trang trí.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="the-last-announcement.html"><span class="dir">← Bài trước</span><span class="name">The Last Announcement</span></a>
+      <a class="next" href="second.html"><span class="dir">Bài sau →</span><span class="name">Second</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

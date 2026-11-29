@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Plaintext PRNG — InIt CTF 2026</title>
+<meta name="description" content="LCG 32-bit, XOR từng block 4 byte. Biết bốn byte đầu là đủ để dựng lại toàn bộ chuỗi key.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Known Plaintext PRNG — InIt CTF 2026">
+<meta property="og:description" content="LCG 32-bit, XOR từng block 4 byte. Biết bốn byte đầu là đủ để dựng lại toàn bộ chuỗi key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html" aria-current="page">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/crypto.html">Crypto</a><span class="sep">/</span>
+    <span>Known Plaintext PRNG</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-crypto">Crypto</span></div>
+    <h1>Known Plaintext PRNG</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      <span><b>191</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>OffScript</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>A custom stream-like cipher encrypts a flag in four-byte blocks. Each block is XORed with a 32-bit key, and the key is mutated using a predictable linear congruential generator. The starting key was supposed to be secret, but the flag format reveals the first plaintext block.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">encrypt.zip</div>
+    <div class="file-meta">1 KB · sha256 d0ee7dcd511de8c9…</div>
+  </div>
+  <a class="dl" href="../assets/files/encrypt.zip" download>Tải về</a>
+  <div class="file-note">Gồm <code>encrypt.py</code> và <code>flag.enc</code>.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Đọc encrypt.py để lấy tham số</h3>
+  <p>File dùng block 4 byte, XOR với key 32-bit, sau mỗi block cập nhật key bằng LCG kiểu glibc: <code>state = state * 1103515245 + 12345 (mod 2^32)</code>. Không có nonce, không có salt — chỉ cần một trạng thái là suy ra tất cả.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Bốn byte đầu tiết lộ key đầu</h3>
+  <p>Flag bắt đầu bằng <code>InIt</code> — đúng 4 byte, vừa khít block đầu. XOR ciphertext với <code>InIt</code> cho ra nguyên 32 bit của state ban đầu.</p>
+<div class="code"><div class="code-head"><span>output</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>c[0:4] XOR &quot;InIt&quot; = key block 0 = 0x9011a89e</code></pre></div>
+<p>Từ state này, sinh tiếp các state sau bằng đúng công thức trong <code>encrypt.py</code>.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Giải toàn bộ</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre id="code-2"><code>data = open(&quot;flag.enc&quot;, &quot;rb&quot;).read()
+
+state = int.from_bytes(bytes(c ^ p for c, p in zip(data[:4], b&quot;InIt&quot;)), &quot;big&quot;)
+plain = bytearray()
+
+for offset in range(0, len(data), 4):
+    key = state.to_bytes(4, &quot;big&quot;)
+    block = data[offset:offset + 4]
+    plain.extend(c ^ k for c, k in zip(block, key))
+    state = (state * 1103515245 + 12345) &amp; 0xffffffff
+
+print(plain.decode())</code></pre></div>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Crypto · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{kn0wn_pl41nt3xt_4tt4cks_4r3_c00l}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Stream cipher tự chế thường chết vì known plaintext.</b> Chỉ 4 byte biết trước đã đủ.</li><li><b>LCG không phải PRNG mật mã.</b> Trạng thái 32-bit chỉ có 2^32 khả năng, và còn bị lộ trực tiếp qua block đầu.</li><li><b>Luôn kiểm tra flag format.</b> Chính <code>InIt{</code> là chìa khoá của bài này.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="le-chiffre.html"><span class="dir">← Bài trước</span><span class="name">Le Chiffre</span></a>
+      <a class="next" href="the-careless-twins.html"><span class="dir">Bài sau →</span><span class="name">The Careless Twins</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

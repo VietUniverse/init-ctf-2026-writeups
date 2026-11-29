@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Announcement — InIt CTF 2026</title>
+<meta name="description" content="Không phải LSB, không phải stereo trick — chữ nằm trong spectrogram đoạn 2,5–17,4 s.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Last Announcement — InIt CTF 2026">
+<meta property="og:description" content="Không phải LSB, không phải stereo trick — chữ nằm trong spectrogram đoạn 2,5–17,4 s.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html" aria-current="page">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/misc.html">Misc</a><span class="sep">/</span>
+    <span>The Last Announcement</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-misc">Misc</span></div>
+    <h1>The Last Announcement</h1>
+    <div class="article-meta">
+      <span><b>200</b> điểm</span><span class="sep">·</span>
+      
+      <span>Tác giả <b>pri4cy</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>An Indian Railways announcement recording appears to have been tampered with. Something seems off, but the announcement itself offers no obvious answers.</p><p>Investigate the recording and uncover what someone tried to hide.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">Train_Announcement.wav</div>
+    <div class="file-meta">3.2 MB · sha256 f44224051095d38d…</div>
+  </div>
+  <a class="dl" href="../assets/files/Train_Announcement.wav" download>Tải về</a>
+  <div class="file-note">WAV ~3,3 MB, có vẻ stereo.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Loại các hướng sai nhanh</h3>
+  <p>Kiểm tra header: PCM bình thường, độ dài khớp với nội dung. Trừ hai kênh cho nhau không ra chữ, LSB cũng trống. Nếu chỉ nghe bằng tai sẽ không phát hiện gì.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>Vẽ spectrogram và zoom</h3>
+  <div class="code"><div class="code-head"><span>python</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre id="code-1"><code>import numpy as np, matplotlib.pyplot as plt
+from scipy.io import wavfile
+from scipy.signal import spectrogram
+
+rate, audio = wavfile.read(&quot;Train_Announcement.wav&quot;)
+if audio.ndim &gt; 1:
+    audio = audio[:, 0]
+
+f, t, sxx = spectrogram(audio, rate, nperseg=2048, noverlap=1536)
+plt.figure(figsize=(18, 7))
+plt.pcolormesh(t, f, 10 * np.log10(sxx + 1e-12), shading=&quot;auto&quot;, cmap=&quot;magma&quot;)
+plt.ylim(4500, 21000)
+plt.xlim(2.5, 17.4)
+plt.xlabel(&quot;time (s)&quot;); plt.ylabel(&quot;Hz&quot;)
+plt.savefig(&quot;hidden_text_spectrogram.png&quot;, dpi=200, bbox_inches=&quot;tight&quot;)</code></pre></div>
+<p>Chữ hiện rõ khi cắt đúng cửa sổ <b>2,5–17,4 s</b> và dải <b>4,5–21 kHz</b> — vùng tai người nghe kém nhưng vẫn nằm trong Nyquist của file.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Đọc chữ</h3>
+  <p>Ảnh phổ cho chuỗi <code>h1d1ng_f1l3s_1n_4ud10</code>. Đây là toàn bộ nội dung bị “giấu” — phần announcement chỉ là vỏ.</p>
+</div>
+</section><section id="flag">
+  <div class="block-title"><span class="num">04</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · Misc · 200 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{h1d1ng_f1l3s_1n_4ud10}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">05</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Spectrogram trước, LSB sau.</b> Với audio có giọng nói, chữ ẩn thường ở tần số cao chứ không ở bit thấp.</li><li><b>Đừng bỏ qua dải trên 16 kHz.</b> Nhiều người chỉ nhìn 0–8 kHz và kết luận “không có gì”.</li><li><b>Cắt đúng cửa sổ thời gian</b> giúp chữ hiện rõ thay vì bị nén thành vệt.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="camera-lost-found.html"><span class="dir">← Bài trước</span><span class="name">Camera Lost &amp; Found</span></a>
+      <a class="next" href="the-trolls-ticket.html"><span class="dir">Bài sau →</span><span class="name">The Troll’s Ticket</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

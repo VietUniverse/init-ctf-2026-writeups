@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ink That Bled — InIt CTF 2026</title>
+<meta name="description" content="Bài thơ dẫn từ nCreeps qua GitHub tới LinkedIn; flag nằm trong comment của một bài post, không phải trong profile.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Ink That Bled — InIt CTF 2026">
+<meta property="og:description" content="Bài thơ dẫn từ nCreeps qua GitHub tới LinkedIn; flag nằm trong comment của một bài post, không phải trong profile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển tới nội dung</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">{ InIt }</span>
+      <span class="brand-sub">CTF 2026 · writeups</span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="../index.html">Tổng quan</a><a href="../categories/osint.html" aria-current="page">OSINT</a><a href="../categories/crypto.html">Crypto</a><a href="../categories/forensics.html">Forensics</a><a href="../categories/misc.html">Misc</a><a href="../categories/web.html">Web</a><a href="../files.html">Kho file</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap wrap-article">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Tổng quan</a><span class="sep">/</span>
+    <a href="../categories/osint.html">OSINT</a><span class="sep">/</span>
+    <span>The Ink That Bled</span>
+  </nav>
+  <header class="article-head">
+    <div class="eyebrow"><span class="cat cat-osint">OSINT</span></div>
+    <h1>The Ink That Bled</h1>
+    <div class="article-meta">
+      <span><b>259</b> điểm</span><span class="sep">·</span>
+      <span><b>18</b> solves</span><span class="sep">·</span>
+      <span>Tác giả <b>Không ghi</b></span>
+    </div>
+  </header>
+  <div class="article-body">
+    <section id="de-bai">
+  <div class="block-title"><span class="num">01</span><h2>Đề bài</h2></div>
+  <div class="prompt"><div class="prompt-label">Nguyên văn</div><p>They called me the Dollmaker, but I never made them smile.</p><p>One doll lied, the others watched...and the rizz from ncreeps ran wild for a while.</p><p>She whispered my name once, just a rizz of a breath.</p><p>Between Reid‘s words and Hoffman’s code, I buried her death.</p><p>Twelve eyes blinked, but only one saw the post.</p><p>It wasn’t tagged, it wasn’t liked...it just… coast.</p><p>Find the alias stitched beneath broken threads.</p><p>Read between lines. That’s where the doll bled.</p><div class="fmt">Flag format: <code>InIt{...}</code></div></div>
+</section><section id="tep">
+  <div class="block-title"><span class="num">02</span><h2>File đính kèm</h2></div>
+  <ul class="files"><li class="file">
+  <span class="file-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/></svg>
+  </span>
+  <div class="file-body">
+    <div class="file-name">The-Ink-That-Bled-Writeup.pdf</div>
+    <div class="file-meta">2.6 MB · sha256 f7113dfb84f5a8ce…</div>
+  </div>
+  <a class="dl" href="../assets/files/The-Ink-That-Bled-Writeup.pdf" download>Tải về</a>
+  <div class="file-note">Bản PDF hồ sơ đầy đủ của challenge này, lưu kèm để đọc offline.</div>
+</li></ul>
+</section><section id="huong-giai">
+  <div class="block-title"><span class="num">03</span><h2>Hướng giải</h2></div>
+  <div class="step">
+  <h3><span class="n">01</span>Bài thơ là bản đồ, không phải mật mã</h3>
+  <p>Acrostic tám dòng cho <code>TOSBTIFR</code>, đảo lại thành <code>FROSTBIT</code>; <code>ncreeps</code> đảo chữ thành <code>SPENCER</code>; <code>coast</code> đọc thành <code>ghost</code>. Cả ba đều là bẫy: chúng đẹp, khớp một phần, nhưng không dẫn tới flag nào được chấp nhận.</p>
+<p>Thứ thật sự dùng được là các danh từ riêng: <b>ncreeps</b> và cặp <b>Reid / Hoffman</b>.</p>
+</div><div class="step">
+  <h3><span class="n">02</span>nCreeps → GitHub → Rishabh</h3>
+  <p>Đội <code>ncreeps</code> có GitHub công khai; ở thời điểm giải, tài khoản này có <b>12 follower</b> — khớp câu “Twelve eyes blinked”. Từ member công khai <code>Snip3R69</code> theo dấu sang <code>rizzzabh-06</code>, rồi tới các profile công khai của Rishabh Raj Singh.</p>
+<p>Nhánh Threads rất dụ: có một bài hồi tưởng về sự kiện ở Goa, ảnh bờ biển, 0 like, và chữ <code>rizzabh</code> trong nội dung — khớp “not tagged, not liked… coast”. Nhưng <code>InIt{rizzabh}</code> bị từ chối, nên đây là ngõ cụt.</p>
+</div><div class="step">
+  <h3><span class="n">03</span>Reid + Hoffman là một người</h3>
+  <p>Đọc “Reid’s words” và “Hoffman’s code” như hai nhân vật sẽ bế tắc. Ghép lại thành <b>Reid Hoffman</b> — đồng sáng lập LinkedIn — thì dòng thơ thành chỉ dẫn nền tảng: săn trên LinkedIn, không phải Threads/Instagram.</p>
+<p>Từ portfolio và LinkedIn của Rishabh, mở các bài post công khai mà profile này tương tác.</p>
+</div><div class="step">
+  <h3><span class="n">04</span>Alias “stitched beneath” = comment bên dưới bài post</h3>
+  <p>Bài <i>VAPT Center</i> trên LinkedIn có một comment chứa chuỗi đúng format <code>InIt{...}</code>, để lại bởi Sasmit Narnaware. Đó là chỗ “beneath” trong “alias stitched beneath broken threads”: không phải bio, không phải tên profile, mà là comment.</p>
+<p>Toàn bộ chuỗi lấy được: <code>u_5h0uLd_h3ar_Taba_ch4k3</code> — một câu gợi ý nghe nhạc của Taba Chake, hoàn toàn lạc quẻ với nội dung an ninh mạng, nên nổi bật ngay khi đọc.</p>
+</div><div class="step">
+  <h3><span class="n">05</span>Vì sao bài này khó</h3>
+  <ul><li>Đề không có file, không URL, không hint mặc định — mọi thứ nằm trong 8 dòng thơ.</li><li>Có ít nhất ba nhánh hợp lý nhưng sai: anagram, Threads, và “Hoffman là đồng tác giả code”.</li><li>Bước ngoặt chỉ đến khi đọc hai tên như <b>một</b> người, rồi đổi nền tảng.</li></ul>
+</div>
+</section><section id="bang-chung">
+  <div class="block-title"><span class="num">04</span><h2>Ảnh bằng chứng</h2></div>
+  <div class="gallery"><figure><div class="shot"><img src="../assets/img/ev-01-linkedin-people.png" alt="Panel “những người bạn có thể biết” của LinkedIn — danh sách nhân sự quanh nCreeps." loading="lazy"></div><figcaption>Panel “những người bạn có thể biết” của LinkedIn — danh sách nhân sự quanh nCreeps.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-02-linkedin-members.png" alt="Các thẻ “LinkedIn Member” bị ẩn tên, chỉ lộ headline." loading="lazy"></div><figcaption>Các thẻ “LinkedIn Member” bị ẩn tên, chỉ lộ headline.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-03-threads.jpg" alt="Danh sách like/repost trên Threads — nhánh nhiễu đã thử và bị loại." loading="lazy"></div><figcaption>Danh sách like/repost trên Threads — nhánh nhiễu đã thử và bị loại.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-04-threads.jpg" alt="Ảnh chụp thứ hai của chuỗi Threads." loading="lazy"></div><figcaption>Ảnh chụp thứ hai của chuỗi Threads.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-05-threads.jpg" alt="Các tài khoản tương tác với bài của nCreeps." loading="lazy"></div><figcaption>Các tài khoản tương tác với bài của nCreeps.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-06-threads.jpg" alt="Đối chiếu số like/repost với các câu trong đề." loading="lazy"></div><figcaption>Đối chiếu số like/repost với các câu trong đề.</figcaption></figure><figure><div class="shot"><img src="../assets/img/ev-07-threads.jpg" alt="Bằng chứng cuối của nhánh Threads trước khi chuyển sang LinkedIn." loading="lazy"></div><figcaption>Bằng chứng cuối của nhánh Threads trước khi chuyển sang LinkedIn.</figcaption></figure></div>
+  <p class="note">Bấm vào ảnh để mở bản đầy đủ trong tab mới. Ảnh chụp màn hình từ quá trình điều tra, lưu kèm để đối chiếu. Tên tài khoản và nội dung công khai tại thời điểm giải.</p>
+</section><section id="flag">
+  <div class="block-title"><span class="num">05</span><h2>Flag</h2></div>
+  <div class="flagbox">
+    <div class="label">InIt CTF 2026 · OSINT · 259 pts</div>
+    <div class="value">
+      <code id="flag-value">InIt{u_5h0uLd_h3ar_Taba_ch4k3}</code>
+      <button class="copy" type="button" data-copy="flag-value">Copy</button>
+    </div>
+  </div>
+</section><section id="bai-hoc">
+  <div class="block-title"><span class="num">06</span><h2>Điều đáng nhớ</h2></div>
+  <ul class="lessons"><li><b>Tên riêng viết cạnh nhau có thể là một người.</b> “Reid” + “Hoffman” = Reid Hoffman; đổi cách đọc là đổi cả nền tảng.</li><li><b>“Beneath” là comment, không phải bio.</b> Trên LinkedIn, comment công khai là nơi dễ giấu chuỗi nhất.</li><li><b>Bẫy đẹp nhất là bẫy khớp một nửa.</b> 12 follower, 12 like, 1 repost đều khớp — nhưng flag vẫn nằm chỗ khác.</li><li><b>Đừng bỏ qua câu vô nghĩa.</b> Một câu về nhạc indie trong comment an ninh mạng chính là flag.</li></ul>
+  <p class="note">Nội dung được tái dựng từ đề gốc trong bộ <code>D:\CTF</code> và đối chiếu với write-up công khai của giải; các bước lệnh đã được kiểm lại theo cấu trúc file handout. Server web của giải (<code>172.198.60.104</code>) đã ngừng hoạt động — phần Web mô tả cách chạy lại bằng handout local.</p>
+</section>
+    <nav class="pager" aria-label="Điều hướng bài">
+      <a href="red-john-returns.html"><span class="dir">← Bài trước</span><span class="name">Red John Returns</span></a>
+      <a class="next" href="two-layers.html"><span class="dir">Bài sau →</span><span class="name">Two Layers</span></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="mono">InIt CTF 2026 — nhật ký giải đề</div>
+        <p style="max-width:60ch;margin:8px 0 0">Bản tái dựng từ file đề gốc trong bộ sưu tập cá nhân, đối chiếu với write-up công khai. Flag giữ nguyên như hệ thống chấm đã nhận.</p>
+      </div>
+      <div class="mono"><a href="../files.html">Kho file</a> · <a href="../index.html">Mục lục</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
