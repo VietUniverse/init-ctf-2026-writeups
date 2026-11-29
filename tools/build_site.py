@@ -1625,7 +1625,7 @@ def build_challenge(ch: dict) -> str:
     # optional gallery (Ink)
     if ch.get("gallery"):
         figs = "".join(
-            f'<figure><div class="shot"><img src="{src}" alt="{esc(caption)}" loading="lazy"></div><figcaption>{esc(caption)}</figcaption></figure>'
+            f'<figure><a class="shot" href="{src}" target="_blank" rel="noopener"><img src="{src}" alt="{esc(caption)}" loading="lazy"></a><figcaption>{esc(caption)}</figcaption></figure>'
             for src, caption in ch["gallery"]
         )
         parts.append(f"""<section id="bang-chung">
