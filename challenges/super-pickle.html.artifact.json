@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/super-pickle.html",
+  "entry": "challenges/super-pickle.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.634Z",
+  "updatedAt": "2026-11-29T15:43:33.634Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

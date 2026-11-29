@@ -10,7 +10,8 @@ categories/<mảng>.html     # 5 trang mảng
 challenges/<slug>.html     # 26 trang write-up
 files.html                 # kho handout
 assets/css, assets/js      # design system + tương tác
-assets/files               # handout gốc (99 MB)
+assets/fonts, assets/css/fonts.css  # font tự host (Latin + Vietnamese)
+assets/files               # handout gốc (96 MB)
 tools/build_site.py        # generator: sửa nội dung rồi build lại
 ```
 

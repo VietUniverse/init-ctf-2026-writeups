@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/weird-sound.html",
+  "entry": "challenges/weird-sound.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.506Z",
+  "updatedAt": "2026-11-29T15:43:33.506Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

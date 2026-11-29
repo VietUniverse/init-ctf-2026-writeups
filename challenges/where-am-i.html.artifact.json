@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/where-am-i.html",
+  "entry": "challenges/where-am-i.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.437Z",
+  "updatedAt": "2026-11-29T15:43:33.437Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

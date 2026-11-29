@@ -5,8 +5,3 @@ Thumbs.db
 .od-frames/
 .file-versions/
 .od-skills/
-/image*.png
-/Screenshot_*.jpg
-/index.html.artifact.json
-/The-Ink-That-Bled-Writeup.pdf
-*.artifact.json
