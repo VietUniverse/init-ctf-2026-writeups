@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/the-trolls-ticket.html",
+  "entry": "challenges/the-trolls-ticket.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.629Z",
+  "updatedAt": "2026-11-29T15:43:33.629Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

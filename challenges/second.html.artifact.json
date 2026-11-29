@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/second.html",
+  "entry": "challenges/second.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.630Z",
+  "updatedAt": "2026-11-29T15:43:33.630Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -324,14 +324,9 @@ CHALLENGES = [
             },
         ],
         "gallery": [
-            ("../assets/img/ev-01-linkedin-people.png", "Panel “những người bạn có thể biết” của LinkedIn — danh sách nhân sự quanh nCreeps."),
-            ("../assets/img/ev-02-linkedin-members.png", "Các thẻ “LinkedIn Member” bị ẩn tên, chỉ lộ headline."),
-            ("../assets/img/ev-03-threads.jpg", "Danh sách like/repost trên Threads — nhánh nhiễu đã thử và bị loại."),
-            ("../assets/img/ev-04-threads.jpg", "Ảnh chụp thứ hai của chuỗi Threads."),
-            ("../assets/img/ev-05-threads.jpg", "Các tài khoản tương tác với bài của nCreeps."),
-            ("../assets/img/ev-06-threads.jpg", "Đối chiếu số like/repost với các câu trong đề."),
-            ("../assets/img/ev-07-threads.jpg", "Bằng chứng cuối của nhánh Threads trước khi chuyển sang LinkedIn."),
+            ("../assets/img/ink-linkedin-comment.png", "Comment của Sasmit Narnaware dưới bài VAPT Center trên LinkedIn — nơi để lộ chuỗi InIt{...}."),
         ],
+        "gallery_credit": ("https://b6star.github.io/ctf-writeups/ctfs/init/osint/the-ink-that-bled/", "writeup của b6star"),
         "flag": "InIt{u_5h0uLd_h3ar_Taba_ch4k3}",
         "lessons": [
             "<b>Tên riêng viết cạnh nhau có thể là một người.</b> “Reid” + “Hoffman” = Reid Hoffman; đổi cách đọc là đổi cả nền tảng.",
@@ -1622,14 +1617,21 @@ def build_challenge(ch: dict) -> str:
 
     # optional gallery (Ink)
     if ch.get("gallery"):
+        gal = ch["gallery"]
+        cls = "gallery single" if len(gal) == 1 else "gallery"
         figs = "".join(
             f'<figure><a class="shot" href="{src}" target="_blank" rel="noopener"><img src="{src}" alt="{esc(caption)}" loading="lazy"></a><figcaption>{esc(caption)}</figcaption></figure>'
-            for src, caption in ch["gallery"]
+            for src, caption in gal
         )
+        credit = ""
+        if ch.get("gallery_credit"):
+            url, label = ch["gallery_credit"]
+            credit = f'<p class="gallery-credit">Nguồn ảnh: <a href="{url}" target="_blank" rel="noopener">{esc(label)}</a>.</p>'
         parts.append(f"""<section id="bang-chung">
-  <div class="block-title"><span class="num">04</span><h2>Ảnh bằng chứng</h2></div>
-  <div class="gallery">{figs}</div>
-  <p class="note">Bấm vào ảnh để mở bản đầy đủ trong tab mới. Ảnh chụp màn hình từ quá trình điều tra, lưu kèm để đối chiếu. Tên tài khoản và nội dung công khai tại thời điểm giải.</p>
+  <div class="block-title"><span class="num">04</span><h2>Ảnh minh hoạ</h2></div>
+  <div class="{cls}">{figs}</div>
+  {credit}
+  <p class="note">Ảnh chụp màn hình bước tìm ra flag. Bấm vào ảnh để mở bản đầy đủ.</p>
 </section>""")
 
     # flag

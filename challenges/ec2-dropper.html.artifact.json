@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/ec2-dropper.html",
+  "entry": "challenges/ec2-dropper.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.503Z",
+  "updatedAt": "2026-11-29T15:43:33.503Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -852,6 +852,15 @@ p { margin: 0 0 var(--s4); }
   margin-top: var(--s4);
 }
 .gallery figure { min-width: 0; }
+.gallery.single { grid-template-columns: minmax(0, 640px); }
+.gallery-credit {
+  margin-top: var(--s3);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.gallery-credit a { color: var(--ink-2); }
+
 .gallery a.shot {
   display: block;
   border: 1px solid var(--line);

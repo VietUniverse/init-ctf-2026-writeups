@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "challenges/red-john-returns.html",
+  "entry": "challenges/red-john-returns.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.442Z",
+  "updatedAt": "2026-11-29T15:43:33.442Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

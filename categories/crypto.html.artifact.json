@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "categories/crypto.html",
+  "entry": "categories/crypto.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-11-29T15:43:33.423Z",
+  "updatedAt": "2026-11-29T15:43:33.423Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}
